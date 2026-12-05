@@ -81,11 +81,13 @@ try {
   await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=reveal]")&&!document.querySelector("#fc-answer")'),'theory question');
   await evaluate('document.querySelector("[data-fc=reveal]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-grade=good]")'),'ratings');
   await writeFile(path.join(temp,'theory-answer.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await evaluate('document.querySelector("[data-fc-grade=good]").click()');await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Saved: Good"'),'theory saved');
+  await evaluate('document.querySelector("[data-fc-grade=good]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-theory-answer")||!!document.querySelector("[data-fc=start]")'),'rating advances automatically');
+  assert.equal(await evaluate('!!document.querySelector("[data-fc=next]")'),false);
   const backup=await request('export');assert.equal(backup.flashcards.reviews.length,5);
   // Pausing an unanswered timed question must not turn into a hidden-tab failure.
   await request('flashcards/settings','PUT',{throughLesson:99,categories:['treble-notes'],direction:'forward',noteSeconds:3});
-  await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-answer")'),'pause question');
+  await evaluate('document.querySelector("[data-fc-tab=study]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'refresh note selection');
+  await evaluate('document.querySelector("[data-fc=start]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-answer")'),'pause question');
   await evaluate(`{window.__hidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hidden});document.dispatchEvent(new Event('visibilitychange'));}`);
   await poll(()=>evaluate('!!document.querySelector("[data-fc=resume]")'),'paused');
   await delay(3200);assert.equal((await request('flashcards')).history.length,5);
@@ -132,7 +134,7 @@ try {
   for(let i=0;i<5;i++) {
     const data=await request('flashcards');if(!data.queue.length)break;
     const next=data.cards.find(c=>c.id===data.queue[0]),answer=next.acceptedAnswers.length?next.acceptedAnswers[0]:'Treble staff above bass staff <script>not code</script>';
-    await evaluate(`document.querySelector('[data-fc=${i?'next':'start'}]').click()`);
+    if(i===0)await evaluate('document.querySelector("[data-fc=start]").click()');
     await poll(()=>evaluate('!!document.querySelector("#fc-theory-answer")'),'theory input');
     await evaluate(`document.querySelector('#fc-theory-answer').value=${JSON.stringify(answer)}`);
     if(i===0) {
@@ -148,8 +150,24 @@ try {
     assert.equal(await evaluate('document.querySelectorAll(".fc-written script").length'),0);
     if(next.acceptedAnswers.length){assert.equal(await evaluate('document.querySelector(".fc-text-match")?.textContent'),'Answer matched.');matchedTyped=true;}else comparedWritten=true;
     if(i===0)await writeFile(path.join(temp,'typed-theory-answer.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-    await evaluate('document.querySelector("[data-fc-grade=good]").click()');await poll(()=>evaluate('!!document.querySelector(".fc-result")'),'written answer saved');
-    const latest=(await request('flashcards')).history[0];assert.equal(latest.answerText,answer);assert.equal(latest.textMatch,next.acceptedAnswers.length?true:null);
+    const grade=['again','hard','good','easy','good'][i];
+    // The failed save must stay put; a retry confirms it once and then advances.
+    if(i===0)await evaluate(`{window.__loseReview=true;window.fetch=async(...args)=>{const response=await window.__realFetch(...args);if(window.__loseReview&&String(args[0]).endsWith('/api/flashcards/review')){window.__loseReview=false;throw Error('Simulated lost rating response');}return response;};}`);
+    await evaluate(`document.querySelector('[data-fc-grade="${grade}"]').click()`);
+    if(i===0) {
+      await poll(()=>evaluate('!!document.querySelector("[data-fc=retry]")'),'rating save retry');
+      assert.equal(await evaluate('!!document.querySelector("#fc-theory-answer")'),false,'failed save must not advance');
+      assert.equal((await request('flashcards')).history.length,data.history.length+1);
+      await evaluate('document.querySelector("[data-fc=retry]").click()');
+    }
+    await poll(()=>evaluate('!!document.querySelector("#fc-theory-answer")||!!document.querySelector("[data-fc=start]")'),'written rating advances');
+    if(i===0)await evaluate('window.fetch=window.__realFetch');
+    assert.equal(await evaluate('!!document.querySelector("[data-fc=next]")'),false,'no extra confirmation after a rating');
+    const updated=await request('flashcards'),latest=updated.history[0];
+    assert.equal(updated.history.length,data.history.length+1,'exactly one saved review');
+    assert.equal(latest.cardId,next.id);assert.equal(latest.grade,grade);
+    assert.equal(latest.answerText,answer);assert.equal(latest.textMatch,next.acceptedAnswers.length?true:null);
+    if(!updated.queue.length)assert.match(await evaluate('document.querySelector("#fc-question").textContent'),/No cards due/);
   }
   assert.ok(matchedTyped);assert.ok(comparedWritten);
   // Leaving the flashcard route disposes its MIDI listener.

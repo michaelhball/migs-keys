@@ -111,7 +111,17 @@ export class FlashcardReview {
     if(!retry&&!['question','revealed'].includes(this.phase))return;
     const generation=this.generation;
     this.clearTimer();this.pending=retry?this.pending:{attemptId:this.attempt.attemptId,...payload};this.phase='saving';this.renderQuestion();
-    try {const result=await this.api('flashcards/review','POST',this.pending);if(this.dead||generation!==this.generation)return;this.result=result;this.completed++;this.data.stats.reviewedToday++;const count=this.root.querySelector('.fc-counts span:last-child strong');if(count)count.textContent=this.data.stats.reviewedToday;this.phase='answered';this.notice('');this.renderQuestion();}
+    try {
+      const result=await this.api('flashcards/review','POST',this.pending);
+      if(this.dead||generation!==this.generation)return;
+      this.result=result;this.completed++;this.data.stats.reviewedToday++;
+      // The learner already compared the answer before choosing a rating.
+      // Wait for a confirmed save, then continue without another acknowledgement.
+      if(result.outcome==='self-rated'){await this.begin();return;}
+      const count=this.root.querySelector('.fc-counts span:last-child strong');
+      if(count)count.textContent=this.data.stats.reviewedToday;
+      this.phase='answered';this.notice('');this.renderQuestion();
+    }
     catch(error){if(!this.dead&&generation===this.generation){this.phase='save-error';this.renderQuestion();this.notice(error.message,true);}}
   }
   async setSettings(data,rerender=true) {
