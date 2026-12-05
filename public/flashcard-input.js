@@ -81,3 +81,11 @@ export function keyAnswer({first,last},selected=null,correct=null) {
   const key=(n,x,black)=>`<g ${correct===null?`role="button" tabindex="0" data-answer-midi="${n}" aria-label="Select ${esc(midiName(n))}"`:''} class="fc-key ${black?'fc-key-black':''} ${selected===n?'fc-key-selected':''} ${correct!==null&&n%12===correct?'fc-key-correct':''}"><rect x="${x}" y="0" width="${black?24:39}" height="${black?88:142}" rx="3"/></g>`;
   return `<div class="fc-piano-scroll"><svg viewBox="0 0 ${whites.length*40} 144" class="fc-piano fc-keyboard-answer" data-white-count="${whites.length}" role="group" aria-label="Select a piano key">${whites.map((n,i)=>key(n,i*40,false)).join('')}${whites.filter(n=>[0,2,5,7,9].includes(n%12)&&n<last).map(n=>key(n+1,(whites.indexOf(n)+1)*40-12,true)).join('')}</svg></div>`;
 }
+
+export const drawingPath=points=>points.map(([x,y],i)=>`${i?'L':'M'}${x} ${y}`).join(' ');
+export function drawingStaff(strokes=[],reference=null,editable=false) {
+  return `<svg class="fc-drawing" viewBox="0 0 540 260" ${editable?'data-drawing-pad':''} role="img" aria-label="${reference?'Reference '+reference+' clef':editable?'Draw a clef with your mouse, pen or finger':'Your clef drawing'}">
+    ${Array.from({length:5},(_,i)=>`<line class="fc-staff-line" x1="25" x2="515" y1="${60+i*30}" y2="${60+i*30}"/>`).join('')}
+    ${reference?`<path d="${musicGlyphs[reference]}" transform="translate(55 ${reference==='bass'?90:150}) scale(.12 -.12)"/>`:strokes.map(points=>`<path class="fc-drawing-stroke" d="${drawingPath(points)}"/>`).join('')}
+  </svg>`;
+}

@@ -34,199 +34,118 @@ try {
   const enter=async()=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});};
   await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
   const request=async(endpoint,method='GET',data)=>{const r=await fetch(base+'/api/'+endpoint,{method,headers:method==='GET'?{}:{'Content-Type':'application/json','X-Migs-Local':'1'},...(data?{body:JSON.stringify(data)}:{})});const result=await r.json();assert.ok(r.ok,JSON.stringify(result));return result;};
-  await request('active','PUT',{lessonId:6});
-  await request('flashcards/settings','PUT',{categories:['treble-notes','bass-notes'],direction:'forward',newPerDay:30,noteSeconds:0});
   const errors=[];const previousMessage=ws.onmessage;ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);previousMessage(e);};await send('Runtime.enable');
-  await send('Page.navigate',{url:base+'/#flashcards'});
-  await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'flashcards page');
-  assert.match(await evaluate('document.querySelector("h1").textContent'),/Theory flashcards/);
-  await evaluate('document.querySelector("[data-fc=start]").click()');
-  await poll(()=>evaluate('!!document.querySelector("#fc-answer")'),'note question');
-  await writeFile(path.join(temp,'note-question.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  let overview=await request('flashcards'),card=overview.cards.find(c=>c.id===overview.queue[0]);
-  await evaluate(`{document.querySelector('#fc-answer').value=${JSON.stringify(card.noteName)};document.querySelector('#fc-answer').focus();}`);
-  await enter();
-  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'typed answer');
-  let saved=await request('flashcards');assert.equal(saved.history[0].outcome,'correct');
-  await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-answer")'),'second note');
-  await evaluate('document.querySelector("[data-fc-mode=piano]").click()');
-  await poll(()=>evaluate('!!document.querySelector(".fc-piano")'),'piano answer');
-  overview=await request('flashcards');card=overview.cards.find(c=>c.id===overview.queue[0]);
-  await writeFile(path.join(temp,'piano-answer.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await evaluate(`document.querySelector('[data-answer-midi="${card.noteMidi}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
-  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'piano answer saved');
-  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-category=rests]")'),'settings');
-  await evaluate('document.querySelector("[data-fc-category=rests]").click()');
-  await poll(async()=>(await request('flashcards')).settings.categories.includes('rests'),'category saved');
-  await poll(()=>evaluate('!document.querySelector("[data-fc-category=rests]").disabled'),'settings controls');
-  await writeFile(path.join(temp,'deck-settings.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await evaluate('window.__oldDocument=true');await send('Page.reload');await poll(()=>evaluate('!window.__oldDocument&&!!document.querySelector("[data-fc=start]")'),'reload');
-  saved=await request('flashcards');assert.ok(saved.settings.categories.includes('rests'));assert.equal(saved.history.length,2);
-  // Timed recognition must save Again automatically.
-  await request('flashcards/settings','PUT',{categories:['bass-notes'],direction:'forward',noteSeconds:3,answerMode:'name'});
-  await evaluate('document.querySelector("[data-fc=refresh]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'reload selection');
-  await evaluate('document.querySelector("[data-fc=start]").click()');
-  await poll(()=>evaluate('!!document.querySelector("#fc-clock")'),'timer');
-  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent.includes("Time limit reached")'),'automatic timeout');
-  saved=await request('flashcards');assert.equal(saved.history[0].grade,'again');assert.equal(saved.history[0].outcome,'timeout');
-  // Simulate an actual Web MIDI input port, using the browser's event path.
-  await request('flashcards/settings','PUT',{noteSeconds:0});
-  await evaluate(`{const port=Object.assign(new EventTarget(),{id:'test-input',name:'Simulated piano',state:'connected'});window.__midiPort=port;const access=Object.assign(new EventTarget(),{inputs:new Map([['test-input',port]])});Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>access});document.querySelector('.fc-midi').open=true;document.querySelector('[data-fc=midi]').click();}`);
-  await poll(()=>evaluate('document.querySelector("#fc-midi-device")?.value==="test-input"'),'MIDI connected');
-  await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-answer")'),'MIDI question');
-  overview=await request('flashcards');card=overview.cards.find(c=>c.id===overview.queue[0]);
-  await evaluate(`{const e=new Event('midimessage');e.data=new Uint8Array([144,${card.noteMidi},80]);window.__midiPort.dispatchEvent(e);}`);
-  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'MIDI answer');
-  saved=await request('flashcards');assert.equal(saved.history[0].answer,card.noteMidi);
-  // Theory cards reveal their answer and accept a rating; reverse cards stay independent.
-  await request('flashcards/settings','PUT',{categories:['rests'],direction:'both'});
-  await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=reveal]")&&!document.querySelector("#fc-answer")'),'theory question');
-  await evaluate('document.querySelector("[data-fc=reveal]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-grade=good]")'),'ratings');
-  await writeFile(path.join(temp,'theory-answer.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await evaluate('document.querySelector("[data-fc-grade=good]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=reveal]")||!!document.querySelector("[data-fc=start]")'),'rating advances automatically');
-  assert.equal(await evaluate('!!document.querySelector("[data-fc=next]")'),false);
-  const backup=await request('export');assert.equal(backup.flashcards.reviews.length,5);
-  // Pausing an unanswered timed question must not turn into a hidden-tab failure.
-  await request('flashcards/settings','PUT',{throughLesson:99,categories:['treble-notes'],direction:'forward',noteSeconds:3});
-  await evaluate('document.querySelector("[data-fc-tab=study]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'refresh note selection');
-  await evaluate('document.querySelector("[data-fc=start]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-answer")'),'pause question');
-  await evaluate(`{window.__hidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hidden});document.dispatchEvent(new Event('visibilitychange'));}`);
-  await poll(()=>evaluate('!!document.querySelector("[data-fc=resume]")'),'paused');
-  await delay(3200);assert.equal((await request('flashcards')).history.length,5);
-  await evaluate(`{window.__hidden=false;document.dispatchEvent(new Event('visibilitychange'));document.querySelector('[data-fc=resume]').click();}`);
-  await poll(()=>evaluate('!!document.querySelector("#fc-answer")'),'resumed');
-  // Lose a response after the server saves: retry must not duplicate the review.
-  await evaluate(`{window.__realFetch=window.fetch;window.__loseReview=true;window.fetch=async(...args)=>{const response=await window.__realFetch(...args);if(window.__loseReview&&String(args[0]).endsWith('/api/flashcards/review')){window.__loseReview=false;throw Error('Simulated lost response');}return response;};document.querySelector('[data-fc=reveal]').click();}`);
-  await poll(()=>evaluate('!!document.querySelector("[data-fc=retry]")'),'save retry');
-  assert.equal((await request('flashcards')).history.length,6);
-  await evaluate('document.querySelector("[data-fc=retry]").click()');await poll(()=>evaluate('!!document.querySelector(".fc-result")'),'retry result');
-  assert.equal((await request('flashcards')).history.length,6);
-  await evaluate('window.fetch=window.__realFetch;delete document.hidden');
-  await request('flashcards/settings','PUT',{throughLesson:6,categories:['rests'],direction:'both',noteSeconds:0});
-  // Browse and small screens; never change the learner's real review files.
-  await evaluate('document.querySelector("[data-fc-tab=browse]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-search")'),'browse');
-  await evaluate(`{const s=document.querySelector('#fc-search');s.value='rest';s.dispatchEvent(new Event('input',{bubbles:true}));}`);
-  assert.ok(await evaluate('document.querySelectorAll(".fc-library-card").length')>0);
-  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
-  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-category=rests]")'),'mobile settings');
-  assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth'));
-  await writeFile(path.join(temp,'mobile-settings.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  // Automatic category progression is reflected by the live controls.
-  await request('flashcards/settings','PUT',{throughLesson:null});
-  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-setting=autoAddCategories]")'),'automatic category control');
-  await evaluate('document.querySelector("[data-fc-setting=autoAddCategories]").click()');
-  await poll(async()=>(await request('flashcards')).settings.autoAddCategories,'automatic mode saved');
-  await poll(()=>evaluate('!document.querySelector("[data-fc-setting=autoAddCategories]").disabled'),'automatic settings saved');
   await request('active','PUT',{lessonId:7});
-  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');
-  await poll(()=>evaluate('document.querySelector("[data-fc-category=scales]")?.checked'),'scales automatically selected');
-  await evaluate('document.querySelector("[data-fc-category=scales]").click()');
-  await poll(async()=>(await request('flashcards')).settings.excludedCategories.includes('scales'),'manual exclusion saved');
-  await poll(()=>evaluate('!document.querySelector("[data-fc-category=scales]").disabled'),'exclusion controls saved');
-  await request('active','PUT',{lessonId:8});
-  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');
-  await poll(()=>evaluate('document.querySelector("[data-fc-category=chords]")?.checked'),'chords automatically selected');
-  assert.equal(await evaluate('document.querySelector("[data-fc-category=scales]").checked'),false);
-  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
-  await writeFile(path.join(temp,'automatic-categories.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  // Written theory answers, including explicit clef names, are shown and saved.
-  await request('flashcards/settings','PUT',{categories:['clefs'],direction:'forward',autoAddCategories:false});
-  await evaluate('document.querySelector("[data-fc-tab=study]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'typed theory selection');
-  let matchedTyped=false,comparedWritten=false;
-  for(let i=0;i<5;i++) {
-    const data=await request('flashcards');if(!data.queue.length)break;
-    const next=data.cards.find(c=>c.id===data.queue[0]),answer=next.acceptedAnswers.length?next.acceptedAnswers[0]:'Treble staff above bass staff <script>not code</script>';
-    if(i===0)await evaluate('document.querySelector("[data-fc=start]").click()');
-    await poll(()=>evaluate('!!document.querySelector("[data-fc=reveal]")'),'theory question');
-    if(next.acceptedAnswers.length) {
-    await evaluate(`document.querySelector('#fc-theory-answer').value=${JSON.stringify(answer)}`);
-    if(i===0) {
-      await evaluate(`{window.__hidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hidden});document.dispatchEvent(new Event('visibilitychange'));window.__hidden=false;document.querySelector('[data-fc=resume]').click();}`);
-      await poll(()=>evaluate('!!document.querySelector("#fc-theory-answer")'),'written draft resumed');
-      assert.equal(await evaluate('document.querySelector("#fc-theory-answer").value'),answer);
-      await evaluate('delete document.hidden');
-      await writeFile(path.join(temp,'typed-theory-question.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-    }
-    await evaluate('document.querySelector("#fc-theory-answer").focus()');await enter();
-    await poll(()=>evaluate('!!document.querySelector(".fc-written")'),'written comparison');
-    assert.equal(await evaluate('document.querySelector(".fc-written p").textContent'),answer);
-    assert.equal(await evaluate('document.querySelectorAll(".fc-written script").length'),0);
-    assert.equal(await evaluate('document.querySelector(".fc-text-match")?.textContent'),'Correct.');matchedTyped=true;
-    } else {assert.equal(await evaluate('!!document.querySelector("#fc-theory-answer")'),false);await evaluate('document.querySelector("[data-fc=reveal]").click()');comparedWritten=true;}
-    if(i===0)await writeFile(path.join(temp,'typed-theory-answer.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-    const grade=['again','hard','good','easy','good'][i];
-    // The failed save must stay put; a retry confirms it once and then advances.
-    if(i===0)await evaluate(`{window.__loseReview=true;window.fetch=async(...args)=>{const response=await window.__realFetch(...args);if(window.__loseReview&&String(args[0]).endsWith('/api/flashcards/review')){window.__loseReview=false;throw Error('Simulated lost rating response');}return response;};}`);
-    await evaluate(`document.querySelector('[data-fc-grade="${grade}"]').click()`);
-    if(i===0) {
-      await poll(()=>evaluate('!!document.querySelector("[data-fc=retry]")'),'rating save retry');
-      assert.equal(await evaluate('!!document.querySelector("#fc-theory-answer")'),false,'failed save must not advance');
-      assert.equal((await request('flashcards')).history.length,data.history.length+1);
-      await evaluate('document.querySelector("[data-fc=retry]").click()');
-    }
-    await poll(()=>evaluate('!!document.querySelector("[data-fc=reveal]")||!!document.querySelector("[data-fc=start]")'),'written rating advances');
-    if(i===0)await evaluate('window.fetch=window.__realFetch');
-    assert.equal(await evaluate('!!document.querySelector("[data-fc=next]")'),false,'no extra confirmation after a rating');
-    const updated=await request('flashcards'),latest=updated.history[0];
-    assert.equal(updated.history.length,data.history.length+1,'exactly one saved review');
-    assert.equal(latest.cardId,next.id);assert.equal(latest.grade,grade);
-    assert.equal(latest.answerText,next.acceptedAnswers.length?answer:'');assert.equal(latest.textMatch,next.acceptedAnswers.length?true:null);
-    if(!updated.queue.length)assert.match(await evaluate('document.querySelector("#fc-question").textContent'),/No cards due/);
-  }
-  assert.ok(matchedTyped);assert.ok(comparedWritten);
-  // Reverse staff questions: select a space/line, then check. There is no text field.
-  await request('flashcards/settings','PUT',{throughLesson:12,categories:['treble-notes','bass-notes'],direction:'reverse',noteSeconds:0,newPerDay:100});
-  await evaluate('document.querySelector("[data-fc-tab=study]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'staff selection');
-  await evaluate('document.querySelector("[data-fc=start]").click()');await poll(()=>evaluate('!!document.querySelector(".fc-staff-answer")'),'interactive staff');
-  overview=await request('flashcards');card=overview.cards.find(c=>c.id===overview.queue[0]);
-  assert.equal(await evaluate('!!document.querySelector("#fc-theory-answer")'),false);
-  assert.equal(await evaluate('document.querySelector("[data-fc=check-position]").disabled'),true);
+  await send('Page.navigate',{url:base+'/#flashcards'});await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'flashcards page');
+  const screenshot=async name=>writeFile(path.join(temp,name+'.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  const digit=async number=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:String(number),code:'Digit'+number,windowsVirtualKeyCode:48+number});await send('Input.dispatchKeyEvent',{type:'keyUp',key:String(number),code:'Digit'+number,windowsVirtualKeyCode:48+number});};
+  const refresh=async()=>{await evaluate('document.querySelector("[data-fc-tab=study]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'ready');};
+  const prepare=async(settings,predicate=()=>true)=>{
+    await request('flashcards/settings','PUT',{throughLesson:12,newPerDay:100,noteSeconds:0,autoAddCategories:false,...settings});
+    // Skip unrelated facts only in this throwaway profile, to exercise each UI type.
+    for(let i=0;i<60;i++) {
+      const d=await request('flashcards'),c=d.cards.find(c=>c.id===d.queue[0]);assert.ok(c,'test selection contains a card');
+      if(predicate(c)){await refresh();await evaluate('document.querySelector("[data-fc=start]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=reveal]")'),'question');return c;}
+      const a=await request('flashcards/start','POST',{cardId:c.id});await request('flashcards/review','POST',{attemptId:a.attemptId,grade:'easy',outcome:'reveal'});
+    }throw Error('Target question type unavailable');
+  };
+  const rate=async(number,card)=>{
+    await poll(()=>evaluate('document.querySelectorAll("[data-fc-grade]").length===4'),'four ratings');
+    assert.equal(await evaluate('!!document.querySelector("[data-fc=next]")'),false,'correct answer waits for rating, not Next');
+    await digit(number);
+    await poll(()=>evaluate('!document.querySelector("[data-fc-grade]")&&(!!document.querySelector("[data-fc=reveal]")||!!document.querySelector("[data-fc=start]"))'),'rating saves and advances');
+    const latest=(await request('flashcards')).history[0];assert.equal(latest.cardId,card.id);assert.equal(latest.grade,['again','hard','good','easy'][number-1]);return latest;
+  };
+  const typed=async(selector,value)=>{await evaluate(`document.querySelector('${selector}').value=${JSON.stringify(value)};document.querySelector('${selector}').focus()`);await enter();};
+  let card=await prepare({categories:['treble-notes'],direction:'forward'}),before=(await request('export')).flashcards.reviews.length;
+  // Correct notes are checked immediately but are only scheduled after rating.
+  await typed('#fc-answer',card.noteName);await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'typed correctness');
+  assert.equal((await request('export')).flashcards.reviews.length,before);
+  await screenshot('correct-with-ratings');assert.equal((await rate(1,card)).outcome,'correct');
+  card=await prepare({categories:['bass-notes'],direction:'forward',answerMode:'piano'});
+  await evaluate(`document.querySelector('[data-answer-midi="${card.noteMidi}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);await rate(2,card);
+  // MIDI takes the same check/rate path and only answers once while held.
+  card=await prepare({categories:['treble-notes'],direction:'forward',answerMode:'name'});
+  await evaluate(`{window.__midiPort=Object.assign(new EventTarget(),{id:'test-input',name:'Simulated piano',state:'connected'});const access=Object.assign(new EventTarget(),{inputs:new Map([['test-input',window.__midiPort]])});Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>access});document.querySelector('.fc-midi').open=true;document.querySelector('[data-fc=midi]').click();}`);
+  await poll(()=>evaluate('document.querySelector("#fc-midi-device")?.value==="test-input"'),'MIDI connected');
+  await evaluate(`{const e=new Event('midimessage');e.data=new Uint8Array([144,${card.noteMidi},80]);window.__midiPort.dispatchEvent(e);}`);await rate(3,card);
+  card=await prepare({categories:['keyboard-notes'],direction:'forward'});
+  await typed('#fc-answer',card.acceptedAnswers.at(-1));await rate(4,card);
+  // Staff placement is one click; a wrong placement saves Again, with no ratings.
+  card=await prepare({categories:['treble-notes','bass-notes'],direction:'reverse'});
+  assert.equal(await evaluate('!!document.querySelector("[data-fc=check-position]")'),false);
+  before=(await request('export')).flashcards.reviews.length;
   await evaluate(`document.querySelector('[data-staff-step="${card.staffStep}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
-  await evaluate('document.querySelector("[data-fc=raise-position]").click();document.querySelector("[data-fc=lower-position]").click()');
-  assert.equal(await evaluate('Number(document.querySelector("[data-staff-step][aria-pressed=true]").dataset.staffStep)'),card.staffStep);
-  await writeFile(path.join(temp,'staff-placement.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await evaluate('document.querySelector("[data-fc=check-position]").click()');await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'staff correct');
-  await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=check-position]")'),'next staff');
-  overview=await request('flashcards');card=overview.cards.find(c=>c.id===overview.queue[0]);
-  await evaluate(`document.querySelector('[data-staff-step="${card.staffStep+1}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));document.querySelector('[data-fc=check-position]').click()`);
-  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent.startsWith("Incorrect")'),'staff adjacent space incorrect');
-  assert.ok(await evaluate('!!document.querySelector(".fc-position-correct")&&!!document.querySelector(".fc-position-wrong")'));
-  await writeFile(path.join(temp,'staff-correction.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  // Keyboard pictures accept a note name without an octave via an actual Enter key.
-  await request('flashcards/settings','PUT',{categories:['keyboard-notes'],direction:'forward'});
-  await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-answer")'),'keyboard name');
-  overview=await request('flashcards');card=overview.cards.find(c=>c.id===overview.queue[0]);
-  assert.equal(card.kind,'key-name');assert.ok(await evaluate('!!document.querySelector("img.keyboard-diagram")'));
-  await writeFile(path.join(temp,'keyboard-name.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await evaluate(`document.querySelector('#fc-answer').value=${JSON.stringify(card.acceptedAnswers.at(-1))};document.querySelector('#fc-answer').focus()`);await enter();
-  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'keyboard named');
-  await request('flashcards/settings','PUT',{direction:'reverse'});
-  await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector(".fc-keyboard-answer")'),'find keyboard key');
-  overview=await request('flashcards');card=overview.cards.find(c=>c.id===overview.queue[0]);
-  assert.equal(card.kind,'key-location');
+  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'staff placed and checked');
+  assert.equal((await request('export')).flashcards.reviews.length,before);await screenshot('staff-placement');await rate(3,card);
+  card=await prepare({categories:['treble-notes','bass-notes'],direction:'reverse'});
+  await evaluate(`document.querySelector('[data-staff-step="${card.staffStep}"]').focus()`);
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowUp',code:'ArrowUp',windowsVirtualKeyCode:38});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowUp',code:'ArrowUp',windowsVirtualKeyCode:38});await enter();
+  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent.startsWith("Incorrect")'),'wrong adjacent staff position');
+  assert.equal(await evaluate('document.querySelectorAll("[data-fc-grade]").length'),0);
+  let saved=(await request('flashcards')).history[0];assert.equal(saved.answer,card.staffStep+1);assert.equal(saved.grade,'again');
+  await screenshot('staff-correction');
+  // Keyboard selection also leaves the recall difficulty to the learner.
+  card=await prepare({categories:['keyboard-notes'],direction:'reverse'});
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
   assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth'));
-  assert.ok(await evaluate('{const svg=document.querySelector(".fc-keyboard-answer");svg.getBoundingClientRect().width/Number(svg.dataset.whiteCount)>=28}'),'touch keys retain usable width');
-  await writeFile(path.join(temp,'mobile-key-location.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await evaluate(`document.querySelector('[data-answer-midi="${card.keyboard.target}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
-  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'keyboard clicked');
-  await evaluate('document.querySelector("[data-fc=next]").click()');await poll(()=>evaluate('!!document.querySelector(".fc-keyboard-answer")'),'keyboard MIDI question');
-  overview=await request('flashcards');card=overview.cards.find(c=>c.id===overview.queue[0]);
-  await evaluate(`{const e=new Event('midimessage');e.data=new Uint8Array([144,${card.keyboard.pitchClass+36},80]);window.__midiPort.dispatchEvent(e);}`);
-  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'keyboard MIDI accepts another octave');
+  assert.ok(await evaluate('{const svg=document.querySelector(".fc-keyboard-answer");svg.getBoundingClientRect().width/Number(svg.dataset.whiteCount)>=28}'));
+  await screenshot('mobile-key-location');
+  await evaluate(`document.querySelector('[data-answer-midi="${card.keyboard.target}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);await rate(3,card);
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
-  await evaluate('document.querySelector("[data-fc=stop]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'ready counts');
-  overview=await request('flashcards');const stats=overview.stats;
-  assert.equal(overview.queue.length,stats.newAvailable+stats.learning+stats.review);
-  assert.equal(await evaluate('document.querySelector(".fc-counts").textContent.trim()'),`${stats.newAvailable} New${stats.learning} Learning${stats.review} Due${stats.reviewedToday} answered today`);
-  assert.equal(await evaluate('document.querySelector("#fc-question").textContent.includes("Next scheduled review")'),false,'no future-review warning when cards are ready');
-  await writeFile(path.join(temp,'study-counts.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  // Leaving the flashcard route disposes its MIDI listener.
-  const count=(await request('flashcards')).history.length;
+  // Correct short facts get ratings; wrong text saves Again automatically.
+  card=await prepare({categories:['duration'],direction:'forward'},c=>c.acceptedAnswers.length>0);
+  await typed('#fc-theory-answer',card.acceptedAnswers[0]);await poll(()=>evaluate('document.querySelector(".fc-text-match")?.textContent==="Correct."'),'checked theory');
+  await rate(2,card);
+  card=await prepare({categories:['duration'],direction:'forward'},c=>c.acceptedAnswers.length>0);
+  await typed('#fc-theory-answer','not the answer');await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent.startsWith("Incorrect")'),'wrong text');
+  assert.equal(await evaluate('document.querySelectorAll("[data-fc-grade]").length'),0);assert.equal((await request('flashcards')).history[0].grade,'again');
+  // Drawing uses real pointer input and preserves strokes through pause/resume.
+  card=await prepare({categories:['clefs'],direction:'reverse'},c=>c.kind==='clef-drawing');
+  assert.equal(await evaluate('document.querySelectorAll("[data-drawing-pad] line").length'),5);
+  const draw=async()=>{const box=await evaluate('{const b=document.querySelector("[data-drawing-pad]").getBoundingClientRect();({x:b.x,y:b.y,width:b.width,height:b.height})}');
+    const pts=[[.12,.25],[.18,.2],[.24,.3],[.22,.45],[.14,.6]];
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:box.x+pts[0][0]*box.width,y:box.y+pts[0][1]*box.height,button:'left',clickCount:1});
+    for(const [x,y] of pts.slice(1))await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:box.x+x*box.width,y:box.y+y*box.height,button:'left',buttons:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:box.x+.14*box.width,y:box.y+.6*box.height,button:'left',clickCount:1});};
+  await draw();assert.equal(await evaluate('document.querySelectorAll(".fc-drawing-stroke").length'),1);
+  await evaluate('document.querySelector("[data-fc=undo-drawing]").click()');assert.equal(await evaluate('document.querySelectorAll(".fc-drawing-stroke").length'),0);
+  await draw();await evaluate('document.querySelector("[data-fc=clear-drawing]").click()');await draw();
+  await evaluate(`{window.__hidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hidden});document.dispatchEvent(new Event('visibilitychange'));window.__hidden=false;document.querySelector('[data-fc=resume]').click();}`);
+  await poll(()=>evaluate('!!document.querySelector("[data-drawing-pad]")'),'drawing resumed');await evaluate('delete document.hidden');
+  assert.equal(await evaluate('document.querySelectorAll(".fc-drawing-stroke").length'),1);
+  await screenshot('draw-clef');await evaluate('document.querySelector("[data-fc=reveal]").click()');
+  assert.equal(await evaluate('document.querySelectorAll(".fc-drawing-comparison svg").length'),2);
+  assert.equal(await evaluate('document.querySelectorAll("[data-fc-grade]").length'),4);await screenshot('compare-clef');
+  saved=await rate(4,card);assert.ok(saved.drawing[0].length>=5);assert.equal(saved.outcome,'self-rated');
+  // A lost check response retains the original answer; a lost rating saves once.
+  card=await prepare({categories:['bass-notes'],direction:'forward'});
+  await evaluate(`{window.__realFetch=window.fetch;window.__loseCheck=true;window.fetch=async(...args)=>{const response=await window.__realFetch(...args);if(window.__loseCheck&&String(args[0]).endsWith('/api/flashcards/check')){window.__loseCheck=false;throw Error('Lost check response');}return response;};}`);
+  await typed('#fc-answer',card.noteName);await poll(()=>evaluate('!!document.querySelector("[data-fc=retry-check]")'),'check retry');
+  await evaluate('document.querySelector("[data-fc=retry-check]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-grade=good]")'),'correct after retry');
+  before=(await request('export')).flashcards.reviews.length;
+  await evaluate(`{window.__loseReview=true;window.fetch=async(...args)=>{const response=await window.__realFetch(...args);if(window.__loseReview&&String(args[0]).endsWith('/api/flashcards/review')){window.__loseReview=false;throw Error('Lost rating response');}return response;};}`);
+  await digit(3);await poll(()=>evaluate('!!document.querySelector("[data-fc=retry]")'),'rating retry');
+  assert.equal((await request('export')).flashcards.reviews.length,before+1);
+  await evaluate('document.querySelector("[data-fc=retry]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=reveal]")||!!document.querySelector("[data-fc=start]")'),'rating retry advances');
+  assert.equal((await request('export')).flashcards.reviews.length,before+1);await evaluate('window.fetch=window.__realFetch');
+  // Timer expiry still saves Again. No four-button rating is offered.
+  card=await prepare({categories:['treble-notes'],direction:'forward',noteSeconds:3});
+  await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent.includes("Time limit reached")'),'timeout');
+  assert.equal(await evaluate('document.querySelectorAll("[data-fc-grade]").length'),0);assert.equal((await request('flashcards')).history[0].grade,'again');
+  await refresh();const overview=await request('flashcards'),stats=overview.stats;
+  assert.equal(overview.queue.length,stats.newAvailable+stats.learning+stats.review);await screenshot('study-counts');
+  await evaluate('document.querySelector("[data-fc-tab=browse]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-search")'),'browse');
+  assert.ok(await evaluate('document.querySelectorAll(".fc-library-card").length')>0);
+  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-category=rests]")'),'settings');
+  await evaluate('document.querySelector("[data-fc-category=rests]").click()');await poll(async()=>(await request('flashcards')).settings.categories.includes('rests'),'category saved');
+  const history=(await request('export')).flashcards.reviews;
+  await send('Page.reload');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'reload');
+  assert.deepEqual((await request('export')).flashcards.reviews,history);
   await evaluate('location.hash="#today"');await poll(()=>evaluate('!!document.querySelector("#lesson-study")'),'lesson still works');
-  await evaluate(`{const e=new Event('midimessage');e.data=new Uint8Array([144,60,80]);window.__midiPort.dispatchEvent(e);}`);
-  assert.equal((await request('flashcards')).history.length,count);assert.deepEqual(errors,[]);
-  console.log('Flashcards: typed and piano answers, timeout, simulated MIDI, ratings, category persistence, backup, browsing and mobile layout passed.');
+  await digit(4);assert.deepEqual((await request('export')).flashcards.reviews,history,'shortcuts removed after navigation');
+  assert.deepEqual(errors,[]);
+  console.log('Flashcards: immediate checks, all four rating keys, staff clicks, MIDI, drawing and comparison, wrong-answer grading, retries, timer, persistence and mobile layout passed.');
   console.log('Screenshots: '+temp);
 } finally {
   ws?.close(); chrome?.kill('SIGTERM'); server?.kill('SIGTERM');

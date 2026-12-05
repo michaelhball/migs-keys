@@ -221,3 +221,36 @@ test('new reverse cards cannot duplicate a fact already queued for early learnin
   const d=queueFor(subset,state,6,START);
   assert.deepEqual(d.queue,['treble-c4:forward']);assert.equal(d.stats.newAvailable,0);assert.equal(d.stats.learning,1);
 });
+
+test('checking freezes correctness and timing without saving until the learner rates it',async t=>{
+  const {service,advance}=await fixture(t);await service.settings({categories:['treble-notes'],direction:'forward',newPerDay:100});
+  for(const grade of ['again','hard','good','easy']) {
+    const d=await service.overview(),c=d.cards.find(c=>c.id===d.queue[0]),a=await service.start(c.id),before=(await service.snapshot()).reviews.length;
+    advance(1000);const checked=await service.check({attemptId:a.attemptId,answer:{kind:'name',value:c.noteName}});assert.equal(checked.outcome,'correct');
+    assert.equal((await service.snapshot()).reviews.length,before);
+    await assert.rejects(service.review({attemptId:a.attemptId}),{status:400});
+    advance(20000);assert.deepEqual(await service.check({attemptId:a.attemptId,outcome:'timeout'}),checked,'check retries preserve the first answer');
+    const r=await service.review({attemptId:a.attemptId,grade});assert.equal(r.grade,grade);assert.equal(r.outcome,'correct');assert.equal(r.elapsedMs,1000);
+    assert.deepEqual(await service.review({attemptId:a.attemptId,grade}),r);assert.equal((await service.snapshot()).reviews.length,before+1);
+  }
+});
+test('wrong notes, staff positions and checked text always save as Again',async t=>{
+  const {service}=await fixture(t);await service.settings({throughLesson:12,newPerDay:100,noteSeconds:0,categories:['treble-notes','duration'],direction:'both'});
+  for(const kind of ['note','staff-location','recall']) {
+    const d=await service.overview(),c=d.cards.find(c=>d.queue.includes(c.id)&&c.kind===kind&&(kind!=='recall'||c.acceptedAnswers.length));assert.ok(c,kind);
+    const a=await service.start(c.id),answer=kind==='note'?{kind:'midi',value:c.noteMidi+12}:kind==='staff-location'?{kind:'staff',value:c.staffStep+1}:{kind:'text',value:'not the right answer'};
+    const checked=await service.check({attemptId:a.attemptId,answer});assert.equal(checked.outcome,'incorrect');
+    const r=await service.review({attemptId:a.attemptId,grade:'easy'});assert.equal(r.grade,'again');assert.equal(r.outcome,'incorrect');
+  }
+});
+test('clef drawing preserves existing IDs and saves strokes only with a self-rating',async t=>{
+  const {directory}=await fixture(t);const build=()=>flashcardService({directory,notes:notes.filter(n=>['treble-clef-name','bass-clef-name','alto-name','tenor-name'].includes(n.id)),answers,progress:async()=>({activeLesson:6}),now:()=>START});const service=build();await service.settings({categories:['clefs'],throughLesson:99,direction:'reverse',newPerDay:100});
+  for(const clef of ['treble','bass','alto','tenor']) {
+    const id=clef+(['alto','tenor'].includes(clef)?'-name:reverse':'-clef-name:reverse'),c=cards.find(c=>c.id===id);assert.equal(c.kind,'clef-drawing');assert.equal(c.drawClef,clef);
+    const a=await service.start(id),drawing=[[[30,40],[40,50],[55,80]]];
+    await assert.rejects(service.check({attemptId:a.attemptId,outcome:'reveal'}),{status:400});
+    await assert.rejects(service.review({attemptId:a.attemptId,grade:'good',drawing:[[[1000,0]]]}),{status:400});
+    const r=await service.review({attemptId:a.attemptId,grade:'hard',drawing});assert.equal(r.outcome,'self-rated');assert.equal(r.grade,'hard');assert.deepEqual(r.drawing,drawing);
+  }
+  assert.deepEqual((await build().snapshot()).reviews,(await service.snapshot()).reviews);
+});

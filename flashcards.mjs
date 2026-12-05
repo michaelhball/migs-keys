@@ -32,10 +32,11 @@ export function makeCards(notes,answers={}) {
   return notes.flatMap(note=>['forward',...(note.reverse?['reverse']:[])].map(direction=>{
     const pitch=note.id.match(/^(treble|bass)-([a-g][2-5])$/);
     const exactNote=direction==='forward'&&!!pitch;
+    const clefDrawing=direction==='reverse'&&(note.id.match(/^(treble|bass)-clef-name$/)?.[1]||note.id.match(/^(alto|tenor)-name$/)?.[1]);
     return {id:`${note.id}:${direction}`,factId:note.reviewGroup||note.id,direction,acceptedAnswers:answers[`${note.id}:${direction}`]||(direction==='forward'?note.answerVariants:[])||[],lesson:note.lesson,alsoLesson:note.alsoLesson,pack:note.pack,topic:note.topic,
-      front:pitch&&direction==='reverse'?`Place <b>${pitch[2].toUpperCase()}</b> on the ${pitch[1]} staff.`:note.keyboard&&direction==='reverse'?`Select a <b>${note.answerVariants[0]}</b> on the keyboard. Any octave is fine.`:direction==='forward'?(exactNote?note.front.replace('include the octave if you know it','include the octave, e.g. F4'):note.front):note.reverse,
+      front:clefDrawing?`Draw the <b>${clefDrawing} clef</b> on the staff.`:pitch&&direction==='reverse'?`Place <b>${pitch[2].toUpperCase()}</b> on the ${pitch[1]} staff.`:note.keyboard&&direction==='reverse'?`Select a <b>${note.answerVariants[0]}</b> on the keyboard. Any octave is fine.`:direction==='forward'?(exactNote?note.front.replace('include the octave if you know it','include the octave, e.g. F4'):note.front):note.reverse,
       back:direction==='forward'?note.back:note.reverseAnswer,extra:note.extra,source:note.source,
-      category:pitch?pitch[1]+'-notes':note.topic==='staff'?'staff-basics':note.topic,clef:pitch?.[1]||null,noteName:pitch?.[2].toUpperCase()||null,noteMidi:pitch?parsePitch(pitch[2]):null,keyboard:note.keyboard||null,staffStep:pitch?staffStep(pitch[2]):null,kind:pitch?(exactNote?'note':'staff-location'):note.keyboard?(direction==='forward'?'key-name':'key-location'):'recall'};
+      category:pitch?pitch[1]+'-notes':note.topic==='staff'?'staff-basics':note.topic,clef:pitch?.[1]||null,noteName:pitch?.[2].toUpperCase()||null,noteMidi:pitch?parsePitch(pitch[2]):null,drawClef:clefDrawing||null,keyboard:note.keyboard||null,staffStep:pitch?staffStep(pitch[2]):null,kind:clefDrawing?'clef-drawing':pitch?(exactNote?'note':'staff-location'):note.keyboard?(direction==='forward'?'key-name':'key-location'):'recall'};
   }));
 }
 // The same FSRS model family used by Bunny Geo; keep the library version pinned.
@@ -144,13 +145,16 @@ export function flashcardService({directory,notes,answers={},progress,now=Date.n
     attempts.set(id,{cardId,started:time,seconds,revision:state.cards[cardId]?.lastAttempt||null});
     return {attemptId:id,seconds,intervals:Object.fromEntries(['again','hard','good','easy'].map(g=>[g,schedule(state.cards[cardId],g,time).due-time]))};
   };
-  const review=async data=>store.update(s=>{
-    const prior=s.reviews.find(r=>r.attemptId===data.attemptId);if(prior)return prior;
-    const attempt=attempts.get(data.attemptId);if(!attempt)reject(409,'This question expired. Start it again; your saved reviews are safe.');
-    const card=byId.get(attempt.cardId),old=s.cards[card.id],time=now();
+  const validateAttempt=(s,attempt,time)=>{
+    if(!attempt)reject(409,'This question expired. Start it again; your saved reviews are safe.');
+    const card=byId.get(attempt.cardId),old=s.cards[card.id];
     if((old?.lastAttempt||null)!==attempt.revision)reject(409,'This card has already been reviewed in another tab. Refresh the queue.');
     if(s.reviews.some(r=>reviewDay(r.at)===reviewDay(time)&&r.factId===card.factId&&r.cardId!==card.id))reject(409,'A related card was reviewed today. This card will return another day.');
-    let grade=data.grade,outcome='self-rated',answer=null,answerText=null,textMatch=null,spellingCorrect=true;
+    return card;
+  };
+  const evaluateAnswer=(card,attempt,data,time)=>{
+    if(card.kind==='clef-drawing')reject(400,'Compare your drawing and rate your recall.');
+    let outcome,answer=null,answerText=null,textMatch=null,spellingCorrect=true;
     const elapsed=Math.max(0,time-attempt.started);
     if(card.kind==='note') {
       if(data.answer?.kind==='midi') {
@@ -162,7 +166,6 @@ export function flashcardService({directory,notes,answers={},progress,now=Date.n
       } else if(!['timeout','reveal'].includes(data.outcome))reject(400,'Answer the note or show its answer.');
       const timedOut=data.outcome==='timeout'||(attempt.seconds>0&&elapsed>=attempt.seconds*1000);
       outcome=timedOut?'timeout':answer===null?'revealed':answer===card.noteMidi&&spellingCorrect?'correct':'incorrect';
-      grade=outcome==='correct'?'good':'again';
     } else if(card.kind!=='recall') {
       let correct=false;
       if(data.answer?.kind==='staff'&&card.kind==='staff-location') {
@@ -180,22 +183,56 @@ export function flashcardService({directory,notes,answers={},progress,now=Date.n
       } else if(!['timeout','reveal'].includes(data.outcome))reject(400,'Answer using the question’s input.');
       const timedOut=data.outcome==='timeout'||(attempt.seconds>0&&elapsed>=attempt.seconds*1000);
       outcome=timedOut?'timeout':answer===null?'revealed':correct?'correct':'incorrect';
-      grade=outcome==='correct'?'good':'again';
+
     } else {
-      if(!['again','hard','good','easy'].includes(grade))reject(400,'Choose Again, Hard, Good or Easy.');
+      if(!card.acceptedAnswers.length)reject(400,'Reveal this card and rate your recall.');
+      if(data.outcome==='reveal')outcome='revealed';
+      else {
+        if(data.answer?.kind!=='text'||typeof data.answer.value!=='string'||!data.answer.value.trim()||data.answer.value.length>2000)reject(400,'Enter an answer of up to 2000 characters.');
+        answerText=data.answer.value.trim();textMatch=matchesTheoryAnswer(answerText,card.acceptedAnswers);outcome=textMatch?'correct':'incorrect';
+      }
+    }
+    return {outcome,answer,answerText,textMatch,elapsedMs:elapsed};
+  };
+  const check=async data=>{
+    const state=await store.read(),prior=state.reviews.find(r=>r.attemptId===data.attemptId);if(prior)return prior;
+    const attempt=attempts.get(data.attemptId),time=now(),card=validateAttempt(state,attempt,time);
+    // Freeze the first submitted answer and its deadline, including retries. Time
+    // spent choosing a rating must never turn a correct answer into a timeout.
+    attempt.checked??=evaluateAnswer(card,attempt,data,time);
+    return {...attempt.checked,attemptId:data.attemptId};
+  };
+  const review=async data=>store.update(s=>{
+    const prior=s.reviews.find(r=>r.attemptId===data.attemptId);if(prior)return prior;
+    const attempt=attempts.get(data.attemptId),time=now(),card=validateAttempt(s,attempt,time),old=s.cards[card.id];
+    let grade=data.grade,result;
+    if(attempt.checked||!['recall','clef-drawing'].includes(card.kind)) {
+      result=attempt.checked||evaluateAnswer(card,attempt,data,time);
+      if(result.outcome!=='correct')grade='again';
+      else if(!attempt.checked&&grade===undefined)grade='good'; // Older clients submit once.
+    } else {
+      let answerText=null,textMatch=null;
       if(data.answer!==undefined) {
         if(data.answer?.kind!=='text'||typeof data.answer.value!=='string'||data.answer.value.length>2000)reject(400,'Write an answer of up to 2000 characters.');
         answerText=data.answer.value.trim();textMatch=matchesTheoryAnswer(answerText,card.acceptedAnswers);
       }
+      result={outcome:'self-rated',answer:null,answerText,textMatch,elapsedMs:Math.max(0,time-attempt.started)};
     }
-    const result={attemptId:data.attemptId,cardId:card.id,factId:card.factId,at:time,day:reviewDay(time),wasNew:!old,grade,outcome,answer,answerText,textMatch,elapsedMs:elapsed};
+    if(!['again','hard','good','easy'].includes(grade))reject(400,'Choose Again, Hard, Good or Easy.');
+    if(card.kind==='clef-drawing'&&data.drawing!==undefined) {
+      const strokes=data.drawing;
+      if(!Array.isArray(strokes)||strokes.length>64||strokes.some(stroke=>!Array.isArray(stroke)||stroke.length>4096||stroke.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite)||point[0]<0||point[0]>540||point[1]<0||point[1]>260))||strokes.reduce((n,stroke)=>n+stroke.length,0)>4096)reject(400,'Invalid drawing.');
+      result.drawing=strokes;
+    }
+    result={...result,attemptId:data.attemptId,cardId:card.id,factId:card.factId,at:time,day:reviewDay(time),wasNew:!old,grade};
     s.cards[card.id]={...schedule(old,grade,time),lastAttempt:data.attemptId};result.due=s.cards[card.id].due;s.reviews.push(result);return result;
   });
-  return {overview,settings,start,review,snapshot:()=>store.read(),async route({req,url,body,reply}){
+  return {overview,settings,start,check,review,snapshot:()=>store.read(),async route({req,url,body,reply}){
     if(!url.pathname.startsWith('/api/flashcards'))return false;
     if(req.method==='GET'&&url.pathname==='/api/flashcards')reply(200,await overview());
     else if(req.method==='PUT'&&url.pathname==='/api/flashcards/settings')reply(200,await settings(await body(req)));
     else if(req.method==='POST'&&url.pathname==='/api/flashcards/start')reply(200,await start((await body(req)).cardId));
+    else if(req.method==='POST'&&url.pathname==='/api/flashcards/check')reply(200,await check(await body(req)));
     else if(req.method==='POST'&&url.pathname==='/api/flashcards/review')reply(200,await review(await body(req)));
     else reject(404,'Flashcard route not found.');return true;
   }};
