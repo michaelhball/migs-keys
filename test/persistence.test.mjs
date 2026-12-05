@@ -76,7 +76,17 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   assert.match((await request('/api/lessons/2')).data.markdown, /ledger line/);
   assert.equal((await request('/api/lessons/13')).data.markdown, null);
   assert.equal((await fetch(server.url + '/')).status, 200);
-  for (const resource of ['/app.js', '/styles.css', '/markdown.js', '/playback.js', '/music.js', '/lesson-guide.js', '/music-symbols.js', '/performance.js', '/sound.js', '/recording.js', '/piano-view.js', '/midi.js', '/favicon.svg']) assert.equal((await fetch(server.url + resource)).status, 200);
+  const nativeCards=await request('/api/flashcards');
+  assert.equal(nativeCards.data.stats.selected,15);
+  assert.equal(nativeCards.data.stats.total,582);
+  assert.equal((await request('/api/flashcards/settings','PUT',{newPerDay:-1})).status,400);
+  assert.equal((await request('/api/flashcards/start','POST',{cardId:'missing'})).status,409);
+  const attempt=await request('/api/flashcards/start','POST',{cardId:nativeCards.data.queue[0]});
+  const review={attemptId:attempt.data.attemptId,grade:'good'};
+  assert.equal((await request('/api/flashcards/review','POST',review)).status,200);
+  await request('/api/flashcards/settings','PUT',{categories:['fingers'],noteSeconds:8});
+
+  for (const resource of ['/app.js', '/styles.css', '/markdown.js', '/playback.js', '/music.js', '/lesson-guide.js', '/music-symbols.js', '/performance.js', '/sound.js', '/recording.js', '/piano-view.js', '/midi.js', '/favicon.svg', '/flashcards.js', '/flashcard-input.js']) assert.equal((await fetch(server.url + resource)).status, 200);
   assert.equal((await request('/api/state')).data.settings.melodyTempo, 60);
   assert.equal((await request('/api/state')).data.settings.songView, 'notes');
   assert.equal((await request('/api/settings', 'PUT', {lessonFingering:{lessonId:7,show:'yes'}})).status,400);
@@ -146,6 +156,8 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   await request('/api/drafts/1', 'PUT', { ...draft, worked: 'A new draft to resume.' });
   const exported = await request('/api/export');
   assert.equal(exported.data.lessons.length, 12);
+  assert.equal(exported.data.flashcards.reviews.length,1);
+  assert.deepEqual(exported.data.flashcards.settings.categories,['fingers']);
   assert.equal(exported.data.songs.length, 5);
   assert.deepEqual(exported.data.progress.settings.songTempos,{'fur-elise':90});
   assert.match(exported.data.songs[1].scores[0].svg, /<svg/);
@@ -171,6 +183,11 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   assert.deepEqual((await request(`/api/recordings/${midiId}`)).data,take);
   const mid=Buffer.from(await(await fetch(server.url+`/api/recordings/${midiId}/midi`)).arrayBuffer());assert.equal(mid.subarray(0,4).toString(),'MThd');
   assert.deepEqual(new Uint8Array(await(await fetch(server.url+`/api/recordings/${audioId}`)).arrayBuffer()),new Uint8Array([1,2,3,4]));
+  const restoredCards=await request('/api/flashcards');
+  assert.equal(restoredCards.data.history.length,1);
+  assert.deepEqual(restoredCards.data.settings.categories,['fingers']);
+  await request('/api/flashcards/review','POST',review);
+  assert.equal((await request('/api/flashcards')).data.history.length,1);
   saved = (await request('/api/state')).data;
   assert.equal(saved.sessions.length, 1);
   assert.equal(saved.drafts['1'].worked, 'A new draft to resume.');

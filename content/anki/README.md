@@ -2,7 +2,11 @@
 
 Original questions and LilyPond diagrams for Migs Keys. The library currently contains 383 facts and 582 cards. Some facts have a separate reverse card; others deliberately use one clear question. Lessons 1–6 contain 44 facts / 70 cards.
 
-## Study and updates
+## Study on the website
+
+The Flashcards page now includes an independent FSRS reviewer, category checkboxes, timed staff reading, and typed/on-screen/MIDI pitch answers. It uses this same library. Website reviews live in ignored `data/flashcards.json`; external Anki scheduling is separate. See [reviewer details](../../docs/flashcards.md).
+
+## Anki exports and updates
 
 Use the cumulative package for the lesson you have reached. The Flashcards page selects it from local course progress. Import into the same Anki profile, with **learning progress** and **deck presets** disabled on updates. Existing notes use stable GUIDs, so later packages add material without resetting reviews. Keep all three sibling-burying options enabled and use random-card gathering and ordering to mix directions. The learner's current desktop preset has 10 new cards/day; do not overwrite it with the package's starter suggestion of 5.
 

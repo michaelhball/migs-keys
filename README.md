@@ -1,6 +1,6 @@
 # Migs Keys
 
-A piano course and practice journal that runs on this computer. The server uses Node's built-in modules; no dependency installation, account, database service, or build step is needed.
+A piano course and practice journal that runs on this computer. The server uses Node's built-in HTTP and file modules and a pinned FSRS scheduling library. No account, database service, or frontend build is needed.
 
 ## Start
 
@@ -8,6 +8,7 @@ Requires Node.js 20 or newer.
 
 ```sh
 cd migs-keys
+npm ci
 npm start
 ```
 
@@ -25,6 +26,8 @@ Open **http://127.0.0.1:4317**. Keep the server running while using the app. Sto
 | `content/course-plan.md` | Course overview and practice schedule |
 | `content/learner-guide.md` | Learner preferences and instructions for continuing the course |
 | `data/progress.json` | Current lesson, completion, checkpoints, journal entries and drafts, tempo, and timer |
+| `data/flashcards.json` | Flashcard settings, schedules and review history |
+| `data/flashcards.previous.json` | Previous successfully saved flashcard state |
 | `data/progress.previous.json` | Previous successfully saved state, replaced at each write |
 | `public/` | Local browser interface, styles, audio tools, and Markdown rendering |
 | `server.mjs` | Local server and file persistence |
@@ -43,7 +46,11 @@ Writes are serialized and use a temporary file followed by an atomic rename. A f
 
 ## Theory flashcards and lesson notation
 
-The **Flashcards** page offers cumulative Anki packages matched to the current lesson. There are 70 cards through Lesson 6 and a larger prepared library released in stages. Packages contain their own notation images. Import into the same Anki profile with learning progress and deck presets disabled on updates. All three sibling-burying options separate forward and reverse cards across days. See `content/anki/README.md` for the build, review and import workflow.
+The **Flashcards** page now supports studying in the app, with FSRS spaced repetition and locally saved reviews. The library contains 582 cards; the default lesson filter includes 70 through Lesson 6. **Deck settings** lets you combine categories, choose directions, change the lesson limit, set a daily new-card limit, and adjust the staff-note timer. Removing a category keeps its review history. Reverse cards have independent schedules and are kept on different days.
+
+Staff-note questions accept a typed note and octave, an on-screen piano key, or a connected MIDI keyboard. Correct answers are Good; wrong notes and timeouts are Again. Other facts use self-ratings after revealing the answer. MIDI handling has simulated browser coverage; physical hardware still needs checking with the learner's device. See [the reviewer documentation](docs/flashcards.md).
+
+Anki packages remain available through the reviewer's help section and existing download URLs. They contain their own images. Import updates into the same Anki profile with learning progress and deck presets disabled. Website reviews and Anki reviews are independent. See `content/anki/README.md` for the export workflow.
 
 From Lesson 7, score finger numbers are hidden by default. **Show fingering** toggles them, with a per-lesson preference saved to disk. Piano view keeps its finger guidance. Lesson clefs and quarter rests use LilyPond vector glyphs anchored to staff coordinates, avoiding font-dependent positioning and missing symbols.
 
@@ -51,7 +58,7 @@ The **Hymns** category contains complete 16-bar beginner arrangements of **Amazi
 
 ## Backup and restore
 
-Copy this entire folder, including the normally Git-ignored `data/` directory, to back up the project. To restore it, stop the server, restore the folder, then run `npm start`. The **Export backup** link downloads a JSON snapshot of the course, available lessons, songs (including notation SVGs), and progress metadata; it excludes recording media files and there is currently no in-app importer. To recover just progress from that export, with the server stopped, save its `progress` object as `data/progress.json`.
+Copy this entire folder, including the normally Git-ignored `data/` directory, to back up the project. To restore it, stop the server, restore the folder, then run `npm start`. The **Export backup** link downloads a JSON snapshot of the course, available lessons, songs (including notation SVGs), and progress metadata, including flashcard schedules/settings/history; it excludes recording media files and there is currently no in-app importer. To recover just progress from that export, with the server stopped, save its `progress` object as `data/progress.json`. Restore its `flashcards` object as `data/flashcards.json` to recover website reviews.
 
 The app works offline after starting the local server. Optional external teaching links need internet access. No analytics, external fonts, cloud sync, or AI API calls are used. Keep the existing ChatGPT Page as an older reference; local files are now the working course.
 
@@ -79,6 +86,8 @@ npm test
 ```
 
 `node scripts/check-song-ui.mjs` checks the four playable songs and the Roses source page in headless Chrome, including saved fingering, score playback dots, hand-filtered stepping, per-song tempo persistence/reset and isolation from lessons. It uses a temporary server and profile and leaves screenshots in the printed temporary directory. It requires Node 22+ and Chrome; set `MIGS_CHROME` if Chrome is installed elsewhere.
+
+`node scripts/check-flashcard-ui.mjs` verifies the native reviewer, category settings, timing, typed/on-screen/MIDI answers and mobile layout in an isolated Chrome session. `node scripts/check-lesson-ui.mjs` checks all 33 selectable exercises in Lessons 5–12.
 
 Integration tests use an isolated temporary data directory, exercise real HTTP endpoints, restart the server, and verify saved data survives. They do not alter the learner's progress.
 
