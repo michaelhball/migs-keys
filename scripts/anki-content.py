@@ -106,6 +106,10 @@ import runpy
 runpy.run_path(str(ROOT/'scripts/anki-future.py'),init_globals={'notes':notes,'images':images,'add':add,'img':img,'diagram':diagram,'position':position})
 for note in notes:
     if note['id'] in ['treble-clef-alias','bass-clef-alias']:note['reviewGroup']=note['id'].replace('-alias','-name')
+runpy.run_path(str(ROOT/'scripts/anki-keyboards.py'),init_globals={'ROOT':ROOT,'notes':notes,'add':add})
+# Make rhythmic-value prompts explicit; pitch is a different question.
+for note in notes:
+    note['front']=note['front'].replace('What kind of note is this?', 'Name this note’s rhythmic value.').replace('What kind of rest is this?', 'Name this rest’s rhythmic value.')
 assert len({n['id'] for n in notes})==len(notes)
 (ROOT/'content/anki/notes.json').write_text(json.dumps(notes,ensure_ascii=False,indent=2)+'\n')
 (ROOT/'content/anki/images.json').write_text(json.dumps(images,ensure_ascii=False,indent=2)+'\n')

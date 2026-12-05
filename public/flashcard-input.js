@@ -47,3 +47,37 @@ export function matchesTheoryAnswer(text,accepted=[]) {
   const normalized=normalizeTheoryAnswer(text);
   return accepted.some(value=>normalizeTheoryAnswer(value)===normalized);
 }
+
+export function staffStep(name) {
+  const match=String(name).toUpperCase().match(/^([A-G])([0-8])$/);
+  return match?Number(match[2])*7+'CDEFGAB'.indexOf(match[1]):null;
+}
+export function staffStepName(step) {return 'CDEFGAB'[((step%7)+7)%7]+Math.floor(step/7);}
+export function parseKeyName(value) {
+  const match=String(value).trim().toUpperCase().replaceAll('♯','#').replaceAll('♭','B').replace(/\s*SHARP$/,'#').replace(/\s*FLAT$/,'B').match(/^([A-G])([#B]?)$/);
+  return match?({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[match[1]]+(match[2]==='#'?1:match[2]==='B'?-1:0)+12)%12:null;
+}
+
+// The glyph's origin is its named anchor: G4 for treble, F3 for bass.
+import {musicGlyphs} from './music-symbols.js';
+export function staffAnswer(clef,selected=null,correct=null) {
+  const bass=clef==='bass',anchor=bass?18:30,min=bass?14:25,max=bass?30:42;
+  const y=step=>180-(step-anchor)*10;
+  const note=(step,cls)=>{
+    const lines=[];for(let n=anchor-2;n>=step;n-=2)lines.push(n);for(let n=anchor+10;n<=step;n+=2)lines.push(n);
+    return `<g class="${cls}">${lines.map(n=>`<line x1="254" x2="286" y1="${y(n)}" y2="${y(n)}"/>`).join('')}<ellipse cx="270" cy="${y(step)}" rx="12" ry="8" transform="rotate(-20 270 ${y(step)})"/></g>`;
+  };
+  return `<svg class="fc-staff-answer" viewBox="0 0 540 290" role="group" aria-label="${bass?'Bass':'Treble'} staff: select a line or space">
+    ${Array.from({length:5},(_,i)=>`<line x1="35" x2="510" y1="${100+i*20}" y2="${100+i*20}" class="fc-staff-line"/>`).join('')}
+    <path d="${musicGlyphs[bass?'bass':'treble']}" transform="translate(45 ${bass?120:160}) scale(.08 -.08)"/>
+    ${correct===null?Array.from({length:max-min+1},(_,i)=>{const step=min+i,offset=step-anchor;const label=offset>=0&&offset<=8?(offset%2?`Space ${(offset+1)/2} from bottom`:`Line ${offset/2+1} from bottom`):`${Math.abs(offset<0?offset:offset-8)} steps ${offset<0?'below':'above'} staff`;return `<g class="fc-staff-target" role="button" tabindex="0" data-staff-step="${step}" aria-label="${label}" aria-pressed="${selected===step}"><rect x="140" y="${y(step)-5}" width="360" height="10"/><ellipse cx="270" cy="${y(step)}" rx="12" ry="8"/></g>`;}).join(''):''}
+    ${selected!==null?note(selected,correct!==null&&selected!==correct?'fc-position-wrong':'fc-position-selected'):''}
+    ${correct!==null&&selected!==correct?note(correct,'fc-position-correct'):''}
+  </svg>`;
+}
+
+export function keyAnswer({first,last},selected=null,correct=null) {
+  const whites=[];for(let n=first;n<=last;n++)if([0,2,4,5,7,9,11].includes(n%12))whites.push(n);
+  const key=(n,x,black)=>`<g ${correct===null?`role="button" tabindex="0" data-answer-midi="${n}" aria-label="Select ${esc(midiName(n))}"`:''} class="fc-key ${black?'fc-key-black':''} ${selected===n?'fc-key-selected':''} ${correct!==null&&n%12===correct?'fc-key-correct':''}"><rect x="${x}" y="0" width="${black?24:39}" height="${black?88:142}" rx="3"/></g>`;
+  return `<div class="fc-piano-scroll"><svg viewBox="0 0 ${whites.length*40} 144" class="fc-piano fc-keyboard-answer" data-white-count="${whites.length}" role="group" aria-label="Select a piano key">${whites.map((n,i)=>key(n,i*40,false)).join('')}${whites.filter(n=>[0,2,5,7,9].includes(n%12)&&n<last).map(n=>key(n+1,(whites.indexOf(n)+1)*40-12,true)).join('')}</svg></div>`;
+}

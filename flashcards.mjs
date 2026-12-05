@@ -1,4 +1,4 @@
-import {matchesTheoryAnswer} from './public/flashcard-input.js';
+import {matchesTheoryAnswer, staffStep, parseKeyName} from './public/flashcard-input.js';
 import {createEmptyCard, fsrs} from 'ts-fsrs';
 import {readFile, writeFile, mkdir, rename, copyFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -7,7 +7,22 @@ import {randomUUID, createHash} from 'node:crypto';
 const DAY=86400000;
 export const defaultSettings=()=>({throughLesson:null,categories:null,autoAddCategories:false,autoCategoriesFrom:null,excludedCategories:[],direction:'both',newPerDay:10,noteSeconds:5,answerMode:'name',songPacks:[]});
 export const emptyReviews=()=>({version:1,settings:defaultSettings(),cards:{},reviews:[]});
-export const reviewDay=time=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(time);
+const berlin=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+// Calendar arithmetic keeps the 04:00 boundary correct on both DST changes.
+export function reviewDay(time) {
+  const p=Object.fromEntries(berlin.formatToParts(time).map(v=>[v.type,v.value]));
+  const date=new Date(Date.UTC(+p.year,+p.month-1,+p.day-(+p.hour<4?1:0)));
+  return date.toISOString().slice(0,10);
+}
+export function studyDayStart(day,offset=0) {
+  const date=new Date(day+'T04:00:00Z');date.setUTCDate(date.getUTCDate()+offset);
+  const target=+date;let time=target;
+  for(let i=0;i<3;i++) {
+    const p=Object.fromEntries(berlin.formatToParts(time).map(v=>[v.type,v.value]));
+    time+=target-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour);
+  }
+  return time;
+}
 const pitchClasses={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 export function parsePitch(value) {
   const match=String(value).trim().toUpperCase().replaceAll('♯','#').replaceAll('♭','B').match(/^([A-G])([#B]?)([0-8])$/);
@@ -17,10 +32,10 @@ export function makeCards(notes,answers={}) {
   return notes.flatMap(note=>['forward',...(note.reverse?['reverse']:[])].map(direction=>{
     const pitch=note.id.match(/^(treble|bass)-([a-g][2-5])$/);
     const exactNote=direction==='forward'&&!!pitch;
-    return {id:`${note.id}:${direction}`,factId:note.reviewGroup||note.id,direction,acceptedAnswers:answers[`${note.id}:${direction}`]||[],lesson:note.lesson,alsoLesson:note.alsoLesson,pack:note.pack,topic:note.topic,
-      front:direction==='forward'?(exactNote?note.front.replace('include the octave if you know it','include the octave, e.g. F4'):note.front):note.reverse,
+    return {id:`${note.id}:${direction}`,factId:note.reviewGroup||note.id,direction,acceptedAnswers:answers[`${note.id}:${direction}`]||(direction==='forward'?note.answerVariants:[])||[],lesson:note.lesson,alsoLesson:note.alsoLesson,pack:note.pack,topic:note.topic,
+      front:pitch&&direction==='reverse'?`Place <b>${pitch[2].toUpperCase()}</b> on the ${pitch[1]} staff.`:note.keyboard&&direction==='reverse'?`Select a <b>${note.answerVariants[0]}</b> on the keyboard. Any octave is fine.`:direction==='forward'?(exactNote?note.front.replace('include the octave if you know it','include the octave, e.g. F4'):note.front):note.reverse,
       back:direction==='forward'?note.back:note.reverseAnswer,extra:note.extra,source:note.source,
-      category:pitch?pitch[1]+'-notes':note.topic==='staff'?'staff-basics':note.topic,clef:pitch?.[1]||null,noteName:pitch?.[2].toUpperCase()||null,noteMidi:pitch?parsePitch(pitch[2]):null,kind:exactNote?'note':'recall'};
+      category:pitch?pitch[1]+'-notes':note.topic==='staff'?'staff-basics':note.topic,clef:pitch?.[1]||null,noteName:pitch?.[2].toUpperCase()||null,noteMidi:pitch?parsePitch(pitch[2]):null,keyboard:note.keyboard||null,staffStep:pitch?staffStep(pitch[2]):null,kind:pitch?(exactNote?'note':'staff-location'):note.keyboard?(direction==='forward'?'key-name':'key-location'):'recall'};
   }));
 }
 // The same FSRS model family used by Bunny Geo; keep the library version pinned.
@@ -51,21 +66,30 @@ export function selectedCategories(cards,settings,reached) {
 }
 const orderKey=(day,id)=>createHash('sha256').update(day+id).digest('hex');
 export function queueFor(cards,state,reached,now) {
-  const day=reviewDay(now),today=state.reviews.filter(r=>r.day===day),resolved={...state.settings,categories:selectedCategories(cards,state.settings,reached)},selected=cards.filter(c=>matches(c,resolved,reached));
+  const day=reviewDay(now),today=state.reviews.filter(r=>reviewDay(r.at)===day),resolved={...state.settings,categories:selectedCategories(cards,state.settings,reached)},selected=cards.filter(c=>matches(c,resolved,reached));
   const seen=new Map(today.map(r=>[r.factId,r.cardId]));
   const buried=card=>seen.has(card.factId)&&seen.get(card.factId)!==card.id;
-  const available=selected.filter(c=>!buried(c));
-  const due=available.filter(c=>state.cards[c.id]?.due<=now).sort((a,b)=>state.cards[a.id].due-state.cards[b.id].due||orderKey(day,a.id).localeCompare(orderKey(day,b.id)));
+  const available=selected.filter(c=>!buried(c)),nextDay=studyDayStart(day,1);
+  const learning=c=>[1,3].includes(state.cards[c.id]?.memory?.state);
+  const isDue=c=>state.cards[c.id]&&(learning(c)?state.cards[c.id].due<=now:state.cards[c.id].due<nextDay);
+  const due=available.filter(isDue).sort((a,b)=>state.cards[a.id].due-state.cards[b.id].due||orderKey(day,a.id).localeCompare(orderKey(day,b.id)));
   const newToday=today.filter(r=>r.wasNew).length,newAllowance=Math.max(0,state.settings.newPerDay-newToday);
   const candidates=available.filter(c=>!state.cards[c.id]).sort((a,b)=>orderKey(day,a.id).localeCompare(orderKey(day,b.id)));
-  const facts=new Set(due.map(c=>c.factId));
+  // Reserve existing facts first: introducing their reverse must not bury a due review.
+  const facts=new Set(available.filter(c=>isDue(c)||(learning(c)&&state.cards[c.id].due<=now+600000)).map(c=>c.factId));
   const newCards=candidates.filter(c=>{if(facts.has(c.factId))return false;facts.add(c.factId);return true;}).slice(0,newAllowance);
-  // Reviews before new material. Only one direction of each fact can enter today's queue.
   const dueFacts=new Set(),distinctDue=due.filter(c=>{if(dueFacts.has(c.factId))return false;dueFacts.add(c.factId);return true;});
-  const future=available.map(c=>state.cards[c.id]?.due).filter(t=>t>now);
-  return {queue:[...distinctDue,...newCards].map(c=>c.id),stats:{total:cards.length,selected:selected.length,learned:selected.filter(c=>state.cards[c.id]).length,
-    due:distinctDue.length,newAvailable:newCards.length,newRemaining:newAllowance,newToday,reviewedToday:today.length,
-    buried:selected.filter(buried).length,nextDue:future.length?Math.min(...future):null}};
+  // Like Bunny Geo, finish learning steps up to ten minutes early after the normal queue.
+  const early=available.filter(c=>learning(c)&&state.cards[c.id].due>now&&state.cards[c.id].due<=now+600000&&!dueFacts.has(c.factId))
+    .sort((a,b)=>state.cards[a.id].due-state.cards[b.id].due).filter(c=>{if(dueFacts.has(c.factId))return false;dueFacts.add(c.factId);return true;});
+  const byId=new Map(cards.map(c=>[c.id,c])),recent=today.slice(-2).map(r=>byId.get(r.cardId)?.direction);
+  const mix=list=>{const pool=[...list],out=[];while(pool.length){const repeated=recent.length>=2&&recent.at(-1)===recent.at(-2),index=repeated?pool.findIndex(c=>c.direction!==recent.at(-1)):0;const [c]=pool.splice(index<0?0:index,1);out.push(c);recent.push(c.direction);}return out;};
+  const queue=[...mix(newCards),...mix(distinctDue),...mix(early)].map(c=>c.id);
+  const future=available.filter(c=>state.cards[c.id]&&!isDue(c)).map(c=>learning(c)?state.cards[c.id].due:studyDayStart(reviewDay(state.cards[c.id].due))).filter(t=>t>now);
+  return {queue,stats:{total:cards.length,selected:selected.length,learned:selected.filter(c=>state.cards[c.id]).length,
+    due:distinctDue.length,review:distinctDue.filter(c=>!learning(c)).length,learning:distinctDue.filter(learning).length+early.length,learningEarly:early.length,
+    newAvailable:newCards.length,newRemaining:newAllowance,newToday,reviewedToday:today.length,
+    buried:selected.filter(buried).length,nextDue:future.length?Math.min(...future):null,dayEnds:nextDay}};
 }
 export function reviewStore(directory) {
   const file=path.join(directory,'flashcards.json');let writing=Promise.resolve();
@@ -116,7 +140,7 @@ export function flashcardService({directory,notes,answers={},progress,now=Date.n
     const data=await overview();if(!data.queue.includes(cardId))reject(409,'This card is no longer due. Refresh the review queue.');
     const state=await store.read(),card=byId.get(cardId),time=now();
     for(const [id,a] of attempts)if(time-a.started>DAY)attempts.delete(id);
-    const id=randomUUID(),seconds=card.kind==='note'?data.settings.noteSeconds:0;
+    const id=randomUUID(),seconds=['note','key-name'].includes(card.kind)?data.settings.noteSeconds:0;
     attempts.set(id,{cardId,started:time,seconds,revision:state.cards[cardId]?.lastAttempt||null});
     return {attemptId:id,seconds,intervals:Object.fromEntries(['again','hard','good','easy'].map(g=>[g,schedule(state.cards[cardId],g,time).due-time]))};
   };
@@ -125,7 +149,7 @@ export function flashcardService({directory,notes,answers={},progress,now=Date.n
     const attempt=attempts.get(data.attemptId);if(!attempt)reject(409,'This question expired. Start it again; your saved reviews are safe.');
     const card=byId.get(attempt.cardId),old=s.cards[card.id],time=now();
     if((old?.lastAttempt||null)!==attempt.revision)reject(409,'This card has already been reviewed in another tab. Refresh the queue.');
-    if(s.reviews.some(r=>r.day===reviewDay(time)&&r.factId===card.factId&&r.cardId!==card.id))reject(409,'The other direction of this fact was reviewed today. This card will return another day.');
+    if(s.reviews.some(r=>reviewDay(r.at)===reviewDay(time)&&r.factId===card.factId&&r.cardId!==card.id))reject(409,'A related card was reviewed today. This card will return another day.');
     let grade=data.grade,outcome='self-rated',answer=null,answerText=null,textMatch=null,spellingCorrect=true;
     const elapsed=Math.max(0,time-attempt.started);
     if(card.kind==='note') {
@@ -138,6 +162,24 @@ export function flashcardService({directory,notes,answers={},progress,now=Date.n
       } else if(!['timeout','reveal'].includes(data.outcome))reject(400,'Answer the note or show its answer.');
       const timedOut=data.outcome==='timeout'||(attempt.seconds>0&&elapsed>=attempt.seconds*1000);
       outcome=timedOut?'timeout':answer===null?'revealed':answer===card.noteMidi&&spellingCorrect?'correct':'incorrect';
+      grade=outcome==='correct'?'good':'again';
+    } else if(card.kind!=='recall') {
+      let correct=false;
+      if(data.answer?.kind==='staff'&&card.kind==='staff-location') {
+        answer=data.answer.value;
+        if(!Number.isInteger(answer)||answer<14||answer>42)reject(400,'Select a line or space on the staff.');
+        correct=answer===card.staffStep;
+      } else if(data.answer?.kind==='name'&&card.kind==='key-name') {
+        answerText=String(data.answer.value??'').trim();answer=parseKeyName(answerText);
+        if(answer===null)reject(400,'Enter a note name, such as A, F# or Gb. No octave is needed.');
+        correct=answer===card.keyboard.pitchClass;
+      } else if(data.answer?.kind==='midi'&&['key-name','key-location'].includes(card.kind)) {
+        answer=data.answer.value;
+        if(!Number.isInteger(answer)||answer<0||answer>127)reject(400,'Select or play a piano key.');
+        correct=answer%12===card.keyboard.pitchClass;
+      } else if(!['timeout','reveal'].includes(data.outcome))reject(400,'Answer using the question’s input.');
+      const timedOut=data.outcome==='timeout'||(attempt.seconds>0&&elapsed>=attempt.seconds*1000);
+      outcome=timedOut?'timeout':answer===null?'revealed':correct?'correct':'incorrect';
       grade=outcome==='correct'?'good':'again';
     } else {
       if(!['again','hard','good','easy'].includes(grade))reject(400,'Choose Again, Hard, Good or Easy.');

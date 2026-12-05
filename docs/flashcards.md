@@ -1,6 +1,6 @@
 # Local flashcard reviews
 
-Open **Flashcards** in Migs Keys. This reviewer uses the same original facts and LilyPond illustrations as the Anki exports. It maintains its own review history; it does not read or synchronize an Anki collection.
+Open **Flashcards** in Migs Keys. This reviewer uses the same original facts, LilyPond notation and keyboard diagrams as the Anki exports. It maintains its own review history; it does not read or synchronize an Anki collection.
 
 ## Choose a deck
 
@@ -10,20 +10,24 @@ Open **Flashcards** in Migs Keys. This reviewer uses the same original facts and
 
 Check any combination of categories: treble staff notes, bass staff notes, staff basics, clefs, note values, rests, rhythm, keys, chords, expression, and later theory. Counts show how many cards are available under the chosen lesson limit and how many are prepared overall. Zero available means the category has no material within the current lesson limit. A checked category, or one included by automatic progression, can enter when that limit reaches its material. Unchecking a category excludes both its new and scheduled cards, but preserves all schedules and history. Re-enabling it restores the due cards. A saved empty category list intentionally means no cards; Select all restores the full set.
 
-Question direction is a separate choice. Forward and reverse cards use independent IDs and schedules. Once one direction of a fact is reviewed, its sibling stays out for the rest of that Europe/Berlin study day. New-card selection is shuffled deterministically each day, across both directions, with one direction of each fact admitted at a time.
+Question direction is a separate choice. Forward and reverse cards use independent IDs and schedules. Once one direction of a fact is reviewed, its sibling stays out for the rest of that Europe/Berlin study day. New-card selection is shuffled deterministically each day, across both directions, with one direction of each fact admitted at a time. When the last two questions have the same direction, the next draw prefers the other direction if available. The study day ends at 4 a.m. Europe/Berlin, including daylight-saving transitions; historical timestamps are interpreted with that boundary without rewriting history.
 
-The default is 10 new cards per day across all categories, including categories switched during the day. Setting the limit to zero retains existing reviews. Reviews due now are offered before new cards; short learning/relearning repeats are also included when due. The Browse cards tab is a reference view and does not change the schedule.
+The default is 10 new cards per day across all categories, including categories switched during the day. Setting the limit to zero retains existing reviews. The queue follows Bunny Geo’s new-first ordering, then scheduled reviews, then learning steps due within ten minutes. New, Learning and Due are separate counts and sum to the available queue. Due includes review cards scheduled for the current study day. Learning includes ready short steps and up to ten minutes of early repeats at the end of the queue. Early availability does not alter a stored schedule until the card is answered. Counts refresh automatically while idle; a future due date is only shown when no cards are ready. The Browse cards tab is a reference view and does not change the schedule.
 
 ## Answers and timing
 
 - **Staff note → name:** enter the English letter and scientific octave, e.g. F4. Naming checks spelling and octave; typing an enharmonic equivalent does not count as naming the printed note.
 - **Staff note → keyboard:** select a key on the on-screen piano or play it on the connected MIDI keyboard. The actual MIDI pitch, including octave, must match. Middle C is MIDI 60 = C4.
-- **Reverse staff cards:** picture or draw the requested note on the named staff, then reveal the diagram and grade your recall.
-- **Other theory:** type your answer, then check or compare it and use Again, Hard, Good or Easy. Short factual questions recognize explicitly authored answer variants, ignoring case and punctuation. Longer responses are compared by the learner; an unmatched wording is not automatically judged wrong. Written answers and match results are saved with the review. Diagram/drawing prompts also offer a text field for describing the answer, with Show answer available for mental recall.
+- **Name → staff:** click a line or space on an SVG staff, then Check answer. Tab and arrow keys also navigate positions. Correct and incorrect positions are shown after checking. Both clefs check the exact octave and staff position.
+- **Highlighted keyboard key → name:** type a note without an octave, e.g. A or F#. Sharp and flat spellings of a black key both count. There are three different keyboard layouts for each of the twelve pitch classes.
+- **Name → keyboard:** select a key on the keyboard or play it through MIDI. Any octave is accepted. White C/D/E keys enter at Lesson 1, F/G at Lesson 6, A/B at Lesson 7, and black keys at Lesson 12. All variants of the same key share a sibling group in the website reviewer.
+- **Short facts:** type your answer and press Enter or Check answer. Authored answer variants ignore case and punctuation, and produce explicit Correct/Incorrect feedback. Rate your recall with Again, Hard, Good or Easy; the response and match result are saved.
+- **Explanations and mental pictures:** no text field, since there is no reliable automatic check. Reveal the answer, then rate your recall.
+- **Rhythm prompts:** explicitly ask for a note’s or rest’s rhythmic value, to distinguish duration from pitch.
 
 Choosing Again, Hard, Good or Easy saves the review and immediately opens the next card. When the queue is empty, the session summary appears instead. Staff-note answers still show the automatically checked result before Next card, so a wrong note or timeout can be understood. Save failures stay on the current card with Retry; a successful retry also advances a self-rated card, without saving it twice.
 
-Forward staff-note identification has an adjustable timer (default 5 seconds; Off is available). Correct answers are recorded as Good. Wrong notes, timeouts and giving up are recorded as Again. Other cards are untimed. Notation images preload before the attempt starts. Hiding the tab pauses an unanswered question; resuming starts a new attempt without a penalty for the interrupted attempt. Leaving the page abandons an unanswered attempt. Completed reviews are saved immediately, before the next card.
+Forward staff-note and keyboard-name identification have an adjustable timer (default 5 seconds; Off is available). Correct answers are recorded as Good. Wrong notes, timeouts and giving up are recorded as Again. Other cards are untimed. Notation images preload before the attempt starts. Hiding the tab pauses an unanswered question; resuming starts a new attempt without a penalty for the interrupted attempt. Leaving the page abandons an unanswered attempt. Completed reviews are saved immediately, before the next card.
 
 The server checks note answers and the elapsed deadline. It does not depend on the visual countdown alone. An attempt can be saved only once, including retries after a server restart. Concurrent stale attempts cannot overwrite a newer review. If a save fails, the answer remains available for an explicit retry. The interface does not silently advance after a failed save.
 
@@ -31,7 +35,7 @@ Clef identification and alternative names are separate facts: “Name this clef�
 
 ## MIDI
 
-Enable MIDI from the Keyboard input panel, grant browser permission, and choose an input. Web MIDI is available in supported browsers such as Chrome/Brave on the local server. Inputs are tracked as devices connect and disconnect. Only note-on messages with nonzero velocity answer a staff-note question; note-off, pedal and controller messages do not answer. Repeated note-on messages for a held key are ignored until release. Listeners are removed when leaving Flashcards.
+Enable MIDI from the Keyboard input panel, grant browser permission, and choose an input. Web MIDI is available in supported browsers such as Chrome/Brave on the local server. Inputs are tracked as devices connect and disconnect. Only note-on messages with nonzero velocity answer a staff-note or keyboard question; note-off, pedal and controller messages do not answer. Repeated note-on messages for a held key are ignored until release. Listeners are removed when leaving Flashcards.
 
 MIDI answers do not require microphone access, an audio recording, an Anki add-on or an external service. No SysEx access is requested. This version checks individual pitches, not chord voicings, rhythm or expressive performance. Those can be additional question types later. Automated checks simulate the Web MIDI input event path; physical keyboard and cable setup still need checking with the learner's device.
 
@@ -68,7 +72,7 @@ The server accepts only its loopback host and checks the local origin for writes
 | POST | `/api/flashcards/review` | Submit an attempt exactly once; returns result and next due time |
 | GET | `/api/export` | Backup including flashcards and the rest of the course progress |
 
-A note answer has `answer: {kind: "name", value: "F4"}` or `answer: {kind: "midi", value: 65}`. Giving up uses `outcome: "reveal"`; a timer expiry uses `outcome: "timeout"`. Recall cards can include `answer: {kind: "text", value: "Treble clef"}` and use `grade: "again" | "hard" | "good" | "easy"`. All review submissions include `attemptId` from start. A retry sends the same attempt ID.
+Staff placement uses `answer: {kind: "staff", value: 28}` (diatonic position: C4 = 28). Keyboard naming uses `answer: {kind: "name", value: "F#"}`; keyboard selection uses a MIDI note number, with octave ignored. A staff-reading answer has `answer: {kind: "name", value: "F4"}` or `answer: {kind: "midi", value: 65}`. Giving up uses `outcome: "reveal"`; a timer expiry uses `outcome: "timeout"`. Recall cards can include `answer: {kind: "text", value: "Treble clef"}` and use `grade: "again" | "hard" | "good" | "easy"`. All review submissions include `attemptId` from start. A retry sends the same attempt ID.
 
 ## Checks
 

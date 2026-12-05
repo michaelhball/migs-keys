@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {makeCards,defaultSettings,emptyReviews,schedule,queueFor,reviewDay,flashcardService} from '../flashcards.mjs';
-import {noteOn,FlashcardMidi,answerPiano,matchesTheoryAnswer} from '../public/flashcard-input.js';
+import {makeCards,defaultSettings,emptyReviews,schedule,queueFor,reviewDay,studyDayStart,flashcardService} from '../flashcards.mjs';
+import {noteOn,FlashcardMidi,answerPiano,matchesTheoryAnswer,staffStep,staffAnswer,parseKeyName} from '../public/flashcard-input.js';
 const notes=JSON.parse(await readFile(new URL('../content/anki/notes.json',import.meta.url),'utf8'));
 const answers=JSON.parse(await readFile(new URL('../content/anki/answers.json',import.meta.url),'utf8'));
 const cards=makeCards(notes,answers),START=Date.parse('2026-12-05T10:00:00Z');
@@ -16,10 +16,10 @@ async function fixture(t) {
 }
 
 test('all authored cards have stable identities; staff answers use exact octave MIDI pitches',()=>{
-  assert.equal(cards.length,586);assert.equal(new Set(cards.map(c=>c.id)).size,cards.length);
+  assert.equal(cards.length,658);assert.equal(new Set(cards.map(c=>c.id)).size,cards.length);
   for(const [id,midi] of [['treble-c4',60],['treble-f5',77],['bass-f2',41],['bass-f3',53],['bass-c4',60]]) {
     const c=cards.find(c=>c.id===id+':forward');assert.equal(c.noteMidi,midi);assert.equal(c.kind,'note');assert.match(c.front,/include the octave,/);
-    assert.equal(cards.find(c=>c.id===id+':reverse').kind,'recall');
+    assert.equal(cards.find(c=>c.id===id+':reverse').kind,'staff-location');
   }
   assert.ok(cards.every(c=>c.front&&c.back&&c.category));
 });
@@ -32,21 +32,21 @@ test('FSRS learning, relearning, serialization and successful reviews produce fi
   assert.throws(()=>schedule(null,'invalid',START));
 });
 test('category checkboxes combine with lesson progress, directions and explicit future opt-in',async t=>{
-  const {service,progress}=await fixture(t);let d=await service.overview();assert.equal(d.stats.selected,74);assert.equal(d.reached,6);
+  const {service,progress}=await fixture(t);let d=await service.overview();assert.equal(d.stats.selected,104);assert.equal(d.reached,6);
   d=await service.settings({categories:['treble-notes','rests'],direction:'forward'});
   assert.ok(d.queue.every(id=>['treble-notes','rests'].includes(cards.find(c=>c.id===id).category)));
   const old=d.stats.selected;progress.activeLesson=7;d=await service.overview();assert.ok(d.stats.selected>old);
   d=await service.settings({categories:[]});assert.equal(d.queue.length,0);assert.equal(d.stats.selected,0);
-  d=await service.settings({categories:null,throughLesson:99,direction:'both'});assert.equal(d.stats.selected,586);
-  d=await service.settings({throughLesson:6});assert.equal(d.stats.selected,74);
-  d=await service.settings({songPacks:['fur-elise']});assert.ok(d.stats.selected>74);
+  d=await service.settings({categories:null,throughLesson:99,direction:'both'});assert.equal(d.stats.selected,658);
+  d=await service.settings({throughLesson:6});assert.equal(d.stats.selected,104);
+  d=await service.settings({songPacks:['fur-elise']});assert.ok(d.stats.selected>104);
   for(const bad of [{categories:['missing']},{categories:'rests'},{newPerDay:-1},{noteSeconds:2},{throughLesson:25},{direction:'invalid'},{songPacks:['other']},{unknown:true}])await assert.rejects(service.settings(bad),{status:400});
 });
 test('both directions are shuffled; the same fact never enters one daily queue twice',()=>{
   const state=emptyReviews(),result=queueFor(cards,state,6,START),selected=result.queue.map(id=>cards.find(c=>c.id===id));
   assert.equal(result.queue.length,10);assert.equal(new Set(selected.map(c=>c.factId)).size,10);
   assert.ok(selected.some(c=>c.direction==='forward'));assert.ok(selected.some(c=>c.direction==='reverse'));
-  assert.equal(reviewDay(Date.parse('2026-12-05T23:30:00Z')),reviewDay(Date.parse('2026-12-06T09:00:00Z')));
+  assert.equal(reviewDay(Date.parse('2026-12-05T23:30:00Z')),'2026-12-05');
 });
 test('exact-note answers, wrong octaves, timer expiry and reveals are graded on the server',async t=>{
   const {service,advance}=await fixture(t);
@@ -74,7 +74,7 @@ test('retries are idempotent, stale attempts cannot overwrite reviews, state sur
 test('daily new limit is global across filters, due reviews remain available, siblings return on another day',async t=>{
   const {service,advance}=await fixture(t);await service.settings({newPerDay:1,categories:['treble-notes']});
   let d=await service.overview();const c=cards.find(c=>c.id===d.queue[0]),a=await service.start(c.id);
-  await service.review(c.kind==='note'?{attemptId:a.attemptId,outcome:'reveal'}:{attemptId:a.attemptId,grade:'again'});
+  await service.review(c.kind!=='recall'?{attemptId:a.attemptId,outcome:'reveal'}:{attemptId:a.attemptId,grade:'again'});
   d=await service.overview();assert.equal(d.stats.newAvailable,0);assert.equal(d.stats.buried,1);assert.ok(!d.queue.includes(c.factId+':'+(c.direction==='forward'?'reverse':'forward')));
   await service.settings({categories:['bass-notes']});assert.equal((await service.overview()).stats.newAvailable,0);
   await service.settings({categories:['treble-notes']});advance(60001);d=await service.overview();assert.equal(d.stats.due,1);assert.equal(d.queue[0],c.id);
@@ -102,7 +102,7 @@ test('starter categories grow with later lessons; explicit exclusions and existi
   assert.equal(d.settings.autoCategoriesFrom,6);assert.equal(d.stats.selected,49);
   assert.equal(d.selectedCategories.includes('scales'),false);assert.equal(d.selectedCategories.includes('chords'),false);
   const first=d.cards.find(c=>c.id===d.queue[0]),attempt=await service.start(first.id);
-  await service.review(first.kind==='note'?{attemptId:attempt.attemptId,answer:{kind:'midi',value:first.noteMidi}}:{attemptId:attempt.attemptId,grade:'good'});
+  await service.review(first.kind!=='recall'?{attemptId:attempt.attemptId,outcome:'reveal'}:{attemptId:attempt.attemptId,grade:'good'});
   const original=await service.snapshot();
   progress.activeLesson=7;d=await service.overview();assert.ok(d.selectedCategories.includes('scales'));assert.equal(d.selectedCategories.includes('chords'),false);
   progress.activeLesson=8;d=await service.overview();assert.ok(d.selectedCategories.includes('chords'));assert.equal(d.stats.newToday,1);
@@ -154,4 +154,70 @@ test('written theory responses are persisted, validated, and keep clef aliases s
   assert.equal((await service.overview()).stats.buried,1);
   const saved=await service.snapshot();assert.equal(saved.reviews[0].answerText,text);
   time+=86400000;d=await service.overview();assert.equal(d.stats.buried,0);
+});
+
+test('Berlin study days reset at 04:00, including DST changes and legacy midnight history',()=>{
+  for(const [stamp,day] of [['2026-12-06T02:59:59Z','2026-12-05'],['2026-12-06T03:00:00Z','2026-12-06'],['2026-03-29T01:59:59Z','2026-03-28'],['2026-03-29T02:00:00Z','2026-03-29'],['2026-10-25T02:59:59Z','2026-10-24'],['2026-10-25T03:00:00Z','2026-10-25']])assert.equal(reviewDay(Date.parse(stamp)),day,stamp);
+  assert.equal(new Date(studyDayStart('2026-03-29')).toISOString(),'2026-03-29T02:00:00.000Z');
+  assert.equal(studyDayStart('2026-03-28',1)-studyDayStart('2026-03-28'),23*3600000);
+  assert.equal(studyDayStart('2026-10-24',1)-studyDayStart('2026-10-24'),25*3600000);
+  const state=emptyReviews(),c=cards.find(c=>c.id==='treble-c4:forward');
+  state.reviews=[{cardId:c.id,factId:c.factId,wasNew:true,day:'2026-12-06',at:Date.parse('2026-12-05T23:10:00Z')}];
+  const before=JSON.stringify(state);let d=queueFor(cards,state,6,Date.parse('2026-12-06T02:00:00Z'));
+  assert.equal(d.stats.newToday,1);assert.equal(d.stats.buried,1);assert.equal(JSON.stringify(state),before);
+  d=queueFor(cards,state,6,Date.parse('2026-12-06T03:00:00Z'));assert.equal(d.stats.newToday,0);assert.equal(d.stats.buried,0);
+});
+test('counts distinguish new, learning and review; same-day reviews and early steps are available',()=>{
+  const subset=cards.filter(c=>c.kind==='note').slice(0,5),state=emptyReviews();state.settings.direction='forward';
+  state.cards[subset[0].id]=schedule(null,'again',START-61000);
+  state.cards[subset[1].id]=schedule(null,'good',START);
+  state.cards[subset[2].id]={memory:{state:2},due:START+3600000};
+  state.cards[subset[3].id]={memory:{state:2},due:START+86400000};
+  const d=queueFor(subset,state,99,START);
+  assert.equal(d.stats.newAvailable,1);assert.equal(d.stats.learning,2);assert.equal(d.stats.review,1);assert.equal(d.stats.learningEarly,1);
+  assert.equal(d.queue.length,4);assert.equal(d.queue[0],subset[4].id);assert.equal(d.queue.at(-1),subset[1].id);
+  assert.equal(d.stats.newAvailable+d.stats.learning+d.stats.review,d.queue.length);
+});
+test('draws avoid three questions in the same direction when the other direction is available',()=>{
+  const state=emptyReviews(),recent=cards.filter(c=>c.direction==='forward').slice(0,2);
+  state.reviews=recent.map(c=>({at:START,day:reviewDay(START),factId:c.factId,cardId:c.id,wasNew:false}));
+  const d=queueFor(cards,state,12,START+1000),queue=d.queue.map(id=>cards.find(c=>c.id===id));
+  assert.equal(queue[0].direction,'reverse');
+  assert.equal(new Set(queue.map(c=>c.factId)).size,queue.length);
+});
+test('interactive staff placement checks the chosen line or space, not just pitch class',async t=>{
+  const {service}=await fixture(t);await service.settings({categories:['treble-notes','bass-notes'],direction:'reverse',newPerDay:100,throughLesson:99});
+  for(const [id,delta] of [['treble-f5',0],['bass-f3',0],['treble-c4',1],['bass-c3',7]]){
+    const c=cards.find(c=>c.id===id+':reverse'),a=await service.start(c.id);
+    assert.equal(a.seconds,0);assert.equal(c.staffStep,staffStep(c.noteName));
+    const r=await service.review({attemptId:a.attemptId,answer:{kind:'staff',value:c.staffStep+delta}});
+    assert.equal(r.outcome,delta?'incorrect':'correct');assert.equal(r.grade,delta?'again':'good');
+  }
+  assert.equal(staffStep('E4'),30);assert.equal(staffStep('F3'),24);assert.equal(staffStep('C4'),28);
+  assert.match(staffAnswer('bass'),/translate\(45 120\)/);assert.match(staffAnswer('treble'),/translate\(45 160\)/);
+});
+test('keyboard pictures cover all pitch classes in three layouts; names, clicks and MIDI are graded',async t=>{
+  const {service,advance}=await fixture(t),keyboard=cards.filter(c=>c.kind==='key-name');assert.equal(keyboard.length,36);
+  assert.equal(cards.filter(c=>c.kind==='key-location').length,36);
+  for(const [name,pc] of [['A',9],['F#',6],['G♭',6],['c sharp',1],['d flat',1]])assert.equal(parseKeyName(name),pc);
+  for(const bad of ['F4','hello','', 'A minor'])assert.equal(parseKeyName(bad),null);
+  await service.settings({categories:['keyboard-notes'],throughLesson:12,direction:'forward',newPerDay:100,noteSeconds:0});
+  let d=await service.overview();assert.equal(d.queue.length,12);
+  for(const pc of [0,6,9]){
+    d=await service.overview();const c=d.cards.find(c=>d.queue.includes(c.id)&&c.keyboard.pitchClass===pc),a=await service.start(c.id);
+    const r=await service.review({attemptId:a.attemptId,answer:{kind:'name',value:pc===6?'Gb':c.acceptedAnswers[0]}});assert.equal(r.outcome,'correct');
+  }
+  d=await service.overview();assert.equal(d.stats.buried,6,'other picture variants stay for another day');
+  advance(86400000);await service.settings({direction:'reverse'});
+  d=await service.overview();let c=d.cards.find(c=>c.id===d.queue[0]),a=await service.start(c.id);
+  let r=await service.review({attemptId:a.attemptId,answer:{kind:'midi',value:c.keyboard.pitchClass+36}});assert.equal(r.outcome,'correct','MIDI can use another octave');
+  d=await service.overview();c=d.cards.find(c=>c.id===d.queue[0]);a=await service.start(c.id);
+  r=await service.review({attemptId:a.attemptId,answer:{kind:'midi',value:(c.keyboard.pitchClass+1)%12+60}});assert.equal(r.outcome,'incorrect');
+});
+
+test('new reverse cards cannot duplicate a fact already queued for early learning',()=>{
+  const subset=cards.filter(c=>c.id.startsWith('treble-c4:')),state=emptyReviews();
+  state.cards['treble-c4:forward']=schedule(null,'good',START-1000);
+  const d=queueFor(subset,state,6,START);
+  assert.deepEqual(d.queue,['treble-c4:forward']);assert.equal(d.stats.newAvailable,0);assert.equal(d.stats.learning,1);
 });

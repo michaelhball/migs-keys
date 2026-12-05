@@ -64,7 +64,7 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   assert.equal(manifest.data.lessons.length, 24);
   const flashcards = await request('/api/anki');
   assert.equal(flashcards.data.current.lesson, 1);
-  assert.equal(flashcards.data.current.cards, 15);
+  assert.equal(flashcards.data.current.cards, 33);
   assert.equal(flashcards.data.releasedThrough, 12);
   const packageResponse = await fetch(server.url + '/anki/current.apkg');
   assert.equal(packageResponse.status, 200);
@@ -77,12 +77,12 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   assert.equal((await request('/api/lessons/13')).data.markdown, null);
   assert.equal((await fetch(server.url + '/')).status, 200);
   const nativeCards=await request('/api/flashcards');
-  assert.equal(nativeCards.data.stats.selected,15);
-  assert.equal(nativeCards.data.stats.total,586);
+  assert.equal(nativeCards.data.stats.selected,33);
+  assert.equal(nativeCards.data.stats.total,658);
   assert.equal((await request('/api/flashcards/settings','PUT',{newPerDay:-1})).status,400);
   assert.equal((await request('/api/flashcards/start','POST',{cardId:'missing'})).status,409);
   const attempt=await request('/api/flashcards/start','POST',{cardId:nativeCards.data.queue[0]});
-  const review={attemptId:attempt.data.attemptId,grade:'good'};
+  const review={attemptId:attempt.data.attemptId,grade:'good',outcome:'reveal'};
   assert.equal((await request('/api/flashcards/review','POST',review)).status,200);
   await request('/api/flashcards/settings','PUT',{categories:['fingers'],noteSeconds:8});
 

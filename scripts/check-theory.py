@@ -35,8 +35,20 @@ for id,n in byid.items():
 for id in ['neapolitan','triad-formula-diminished','cadence-authentic','degree-2','enharmonic','triad-figure-first-inversion']:
  assert byid[id]['lesson']>12,(id,byid[id]['lesson'])
 first6=[n for n in notes if n['pack']=='course' and n['lesson']<=6]
-assert len(first6)==46 and sum(1+bool(n['reverse']) for n in first6)==74
+assert len(first6)==61 and sum(1+bool(n['reverse']) for n in first6)==104
 course=json.loads((root/'content/course.json').read_text())
 for lesson in course['lessons']:
  if lesson.get('file'):assert (root/'content/lessons'/lesson['file']).is_file()
 print(f'Checked {len(notes)} facts, {len(images)} notation specifications, reverse fields and lesson-release boundaries.')
+
+keyboard=[n for n in notes if n['topic']=='keyboard-notes']
+assert len(keyboard)==36
+for pc in range(12):
+ variants=[n for n in keyboard if n['keyboard']['pitchClass']==pc]
+ assert len(variants)==3
+ assert len({n['keyboard']['target']-n['keyboard']['first'] for n in variants})==3
+ for n in variants:
+  k=n['keyboard'];assert k['first']<=k['target']<=k['last'] and k['target']%12==pc
+  assert n['lesson']==(12 if pc in [1,3,6,8,10] else 7 if pc in [9,11] else 6 if pc in [5,7] else 1)
+assert all('What kind of note is this?' not in n['front'] for n in notes)
+print('Checked all 36 keyboard diagrams, three layouts and release boundaries.')

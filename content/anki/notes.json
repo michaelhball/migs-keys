@@ -243,7 +243,7 @@
   {
     "id": "quarter-note-shape",
     "lesson": 2,
-    "front": "What kind of note is this?<img class=\"notation\" src=\"migs-quarter-note.png\" alt=\"Music notation to identify\">",
+    "front": "Name this note’s rhythmic value.<img class=\"notation\" src=\"migs-quarter-note.png\" alt=\"Music notation to identify\">",
     "back": "Quarter note (crotchet).",
     "reverse": "Picture or draw a quarter note.",
     "reverseAnswer": "<img class=\"notation\" src=\"migs-quarter-note.png\" alt=\"Music notation to identify\">A filled notehead and a stem.",
@@ -303,7 +303,7 @@
   {
     "id": "half-note-shape",
     "lesson": 3,
-    "front": "What kind of note is this?<img class=\"notation\" src=\"migs-half-note.png\" alt=\"Music notation to identify\">",
+    "front": "Name this note’s rhythmic value.<img class=\"notation\" src=\"migs-half-note.png\" alt=\"Music notation to identify\">",
     "back": "Half note (minim).",
     "reverse": "Picture or draw a half note.",
     "reverseAnswer": "<img class=\"notation\" src=\"migs-half-note.png\" alt=\"Music notation to identify\">An open notehead with a stem.",
@@ -327,7 +327,7 @@
   {
     "id": "half-rest-shape",
     "lesson": 3,
-    "front": "What kind of rest is this?<img class=\"notation\" src=\"migs-half-rest.png\" alt=\"Music notation to identify\">",
+    "front": "Name this rest’s rhythmic value.<img class=\"notation\" src=\"migs-half-rest.png\" alt=\"Music notation to identify\">",
     "back": "Half rest — two quarter-note beats of silence.",
     "reverse": "Picture or draw a half rest.",
     "reverseAnswer": "<img class=\"notation\" src=\"migs-half-rest.png\" alt=\"Music notation to identify\">The rectangle sits on the middle line.",
@@ -436,7 +436,7 @@
   {
     "id": "quarter-rest-shape",
     "lesson": 5,
-    "front": "What kind of rest is this?<img class=\"notation\" src=\"migs-quarter-rest.png\" alt=\"Music notation to identify\">",
+    "front": "Name this rest’s rhythmic value.<img class=\"notation\" src=\"migs-quarter-rest.png\" alt=\"Music notation to identify\">",
     "back": "Quarter rest (crotchet rest).",
     "reverse": "Picture or draw a quarter rest.",
     "reverseAnswer": "<img class=\"notation\" src=\"migs-quarter-rest.png\" alt=\"Music notation to identify\">",
@@ -608,7 +608,7 @@
   {
     "id": "eighth-note-shape",
     "lesson": 0,
-    "front": "What kind of note is this?<img class=\"notation\" src=\"migs-eighth-note.png\" alt=\"Music notation to identify\">",
+    "front": "Name this note’s rhythmic value.<img class=\"notation\" src=\"migs-eighth-note.png\" alt=\"Music notation to identify\">",
     "back": "Eighth note (quaver).",
     "reverse": "Picture or draw an eighth note.",
     "reverseAnswer": "<img class=\"notation\" src=\"migs-eighth-note.png\" alt=\"Music notation to identify\">A filled head, stem and one flag; notes may be joined with one beam.",
@@ -621,7 +621,7 @@
   {
     "id": "sixteenth-note-shape",
     "lesson": 0,
-    "front": "What kind of note is this?<img class=\"notation\" src=\"migs-sixteenth-note.png\" alt=\"Music notation to identify\">",
+    "front": "Name this note’s rhythmic value.<img class=\"notation\" src=\"migs-sixteenth-note.png\" alt=\"Music notation to identify\">",
     "back": "Sixteenth note (semiquaver).",
     "reverse": "Picture or draw a sixteenth note.",
     "reverseAnswer": "<img class=\"notation\" src=\"migs-sixteenth-note.png\" alt=\"Music notation to identify\">A filled head, stem and two flags; notes may be joined with two beams.",
@@ -826,7 +826,7 @@
   {
     "id": "eighth-rest-shape",
     "lesson": 0,
-    "front": "What kind of rest is this?<img class=\"notation\" src=\"migs-eighth-rest.png\" alt=\"Music notation to identify\">",
+    "front": "Name this rest’s rhythmic value.<img class=\"notation\" src=\"migs-eighth-rest.png\" alt=\"Music notation to identify\">",
     "back": "Eighth rest (quaver rest).",
     "reverse": "Picture or draw an eighth rest.",
     "reverseAnswer": "<img class=\"notation\" src=\"migs-eighth-rest.png\" alt=\"Music notation to identify\">",
@@ -4724,5 +4724,872 @@
     "topic": "transposition",
     "source": "https://www.musictheory.net/lessons/30",
     "pack": "course"
+  },
+  {
+    "id": "keyboard-key-c-1",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-c-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "C.",
+    "reverse": "Find a <b>C</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-c-1.png\" alt=\"Keyboard with one key highlighted\">C.",
+    "extra": "Immediately left of a pair of black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 60,
+      "pitchClass": 0
+    },
+    "reviewGroup": "keyboard-key-c",
+    "answerVariants": [
+      "C"
+    ]
+  },
+  {
+    "id": "keyboard-key-csharp-1",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-csharp-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "C♯ or D♭.",
+    "reverse": "Find a <b>C♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-csharp-1.png\" alt=\"Keyboard with one key highlighted\">C♯ or D♭.",
+    "extra": "Between C and D: right of C, left of D.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 61,
+      "pitchClass": 1
+    },
+    "reviewGroup": "keyboard-key-csharp",
+    "answerVariants": [
+      "C♯",
+      "C#",
+      "C sharp",
+      "D♭",
+      "Db",
+      "D flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-d-1",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-d-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "D.",
+    "reverse": "Find a <b>D</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-d-1.png\" alt=\"Keyboard with one key highlighted\">D.",
+    "extra": "Between the two black keys in a pair.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 62,
+      "pitchClass": 2
+    },
+    "reviewGroup": "keyboard-key-d",
+    "answerVariants": [
+      "D"
+    ]
+  },
+  {
+    "id": "keyboard-key-dsharp-1",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-dsharp-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "D♯ or E♭.",
+    "reverse": "Find a <b>D♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-dsharp-1.png\" alt=\"Keyboard with one key highlighted\">D♯ or E♭.",
+    "extra": "Between D and E: right of D, left of E.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 63,
+      "pitchClass": 3
+    },
+    "reviewGroup": "keyboard-key-dsharp",
+    "answerVariants": [
+      "D♯",
+      "D#",
+      "D sharp",
+      "E♭",
+      "Eb",
+      "E flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-e-1",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-e-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "E.",
+    "reverse": "Find a <b>E</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-e-1.png\" alt=\"Keyboard with one key highlighted\">E.",
+    "extra": "Immediately right of a pair of black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 64,
+      "pitchClass": 4
+    },
+    "reviewGroup": "keyboard-key-e",
+    "answerVariants": [
+      "E"
+    ]
+  },
+  {
+    "id": "keyboard-key-f-1",
+    "lesson": 6,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-f-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "F.",
+    "reverse": "Find a <b>F</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-f-1.png\" alt=\"Keyboard with one key highlighted\">F.",
+    "extra": "Immediately left of a group of three black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 65,
+      "pitchClass": 5
+    },
+    "reviewGroup": "keyboard-key-f",
+    "answerVariants": [
+      "F"
+    ]
+  },
+  {
+    "id": "keyboard-key-fsharp-1",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-fsharp-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "F♯ or G♭.",
+    "reverse": "Find a <b>F♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-fsharp-1.png\" alt=\"Keyboard with one key highlighted\">F♯ or G♭.",
+    "extra": "Between F and G: the first black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 66,
+      "pitchClass": 6
+    },
+    "reviewGroup": "keyboard-key-fsharp",
+    "answerVariants": [
+      "F♯",
+      "F#",
+      "F sharp",
+      "G♭",
+      "Gb",
+      "G flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-g-1",
+    "lesson": 6,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-g-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "G.",
+    "reverse": "Find a <b>G</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-g-1.png\" alt=\"Keyboard with one key highlighted\">G.",
+    "extra": "Between the first and second black keys in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 67,
+      "pitchClass": 7
+    },
+    "reviewGroup": "keyboard-key-g",
+    "answerVariants": [
+      "G"
+    ]
+  },
+  {
+    "id": "keyboard-key-gsharp-1",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-gsharp-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "G♯ or A♭.",
+    "reverse": "Find a <b>G♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-gsharp-1.png\" alt=\"Keyboard with one key highlighted\">G♯ or A♭.",
+    "extra": "Between G and A: the middle black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 68,
+      "pitchClass": 8
+    },
+    "reviewGroup": "keyboard-key-gsharp",
+    "answerVariants": [
+      "G♯",
+      "G#",
+      "G sharp",
+      "A♭",
+      "Ab",
+      "A flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-a-1",
+    "lesson": 7,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-a-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "A.",
+    "reverse": "Find a <b>A</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-a-1.png\" alt=\"Keyboard with one key highlighted\">A.",
+    "extra": "Between the second and third black keys in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 69,
+      "pitchClass": 9
+    },
+    "reviewGroup": "keyboard-key-a",
+    "answerVariants": [
+      "A"
+    ]
+  },
+  {
+    "id": "keyboard-key-asharp-1",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-asharp-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "A♯ or B♭.",
+    "reverse": "Find a <b>A♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-asharp-1.png\" alt=\"Keyboard with one key highlighted\">A♯ or B♭.",
+    "extra": "Between A and B: the last black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 70,
+      "pitchClass": 10
+    },
+    "reviewGroup": "keyboard-key-asharp",
+    "answerVariants": [
+      "A♯",
+      "A#",
+      "A sharp",
+      "B♭",
+      "Bb",
+      "B flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-b-1",
+    "lesson": 7,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-b-1.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "B.",
+    "reverse": "Find a <b>B</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-1.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-b-1.png\" alt=\"Keyboard with one key highlighted\">B.",
+    "extra": "Immediately right of a group of three black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 60,
+      "last": 71,
+      "target": 71,
+      "pitchClass": 11
+    },
+    "reviewGroup": "keyboard-key-b",
+    "answerVariants": [
+      "B"
+    ]
+  },
+  {
+    "id": "keyboard-key-c-2",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-c-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "C.",
+    "reverse": "Find a <b>C</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-c-2.png\" alt=\"Keyboard with one key highlighted\">C.",
+    "extra": "Immediately left of a pair of black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 60,
+      "pitchClass": 0
+    },
+    "reviewGroup": "keyboard-key-c",
+    "answerVariants": [
+      "C"
+    ]
+  },
+  {
+    "id": "keyboard-key-csharp-2",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-csharp-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "C♯ or D♭.",
+    "reverse": "Find a <b>C♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-csharp-2.png\" alt=\"Keyboard with one key highlighted\">C♯ or D♭.",
+    "extra": "Between C and D: right of C, left of D.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 61,
+      "pitchClass": 1
+    },
+    "reviewGroup": "keyboard-key-csharp",
+    "answerVariants": [
+      "C♯",
+      "C#",
+      "C sharp",
+      "D♭",
+      "Db",
+      "D flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-d-2",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-d-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "D.",
+    "reverse": "Find a <b>D</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-d-2.png\" alt=\"Keyboard with one key highlighted\">D.",
+    "extra": "Between the two black keys in a pair.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 62,
+      "pitchClass": 2
+    },
+    "reviewGroup": "keyboard-key-d",
+    "answerVariants": [
+      "D"
+    ]
+  },
+  {
+    "id": "keyboard-key-dsharp-2",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-dsharp-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "D♯ or E♭.",
+    "reverse": "Find a <b>D♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-dsharp-2.png\" alt=\"Keyboard with one key highlighted\">D♯ or E♭.",
+    "extra": "Between D and E: right of D, left of E.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 63,
+      "pitchClass": 3
+    },
+    "reviewGroup": "keyboard-key-dsharp",
+    "answerVariants": [
+      "D♯",
+      "D#",
+      "D sharp",
+      "E♭",
+      "Eb",
+      "E flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-e-2",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-e-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "E.",
+    "reverse": "Find a <b>E</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-e-2.png\" alt=\"Keyboard with one key highlighted\">E.",
+    "extra": "Immediately right of a pair of black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 64,
+      "pitchClass": 4
+    },
+    "reviewGroup": "keyboard-key-e",
+    "answerVariants": [
+      "E"
+    ]
+  },
+  {
+    "id": "keyboard-key-f-2",
+    "lesson": 6,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-f-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "F.",
+    "reverse": "Find a <b>F</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-f-2.png\" alt=\"Keyboard with one key highlighted\">F.",
+    "extra": "Immediately left of a group of three black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 65,
+      "pitchClass": 5
+    },
+    "reviewGroup": "keyboard-key-f",
+    "answerVariants": [
+      "F"
+    ]
+  },
+  {
+    "id": "keyboard-key-fsharp-2",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-fsharp-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "F♯ or G♭.",
+    "reverse": "Find a <b>F♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-fsharp-2.png\" alt=\"Keyboard with one key highlighted\">F♯ or G♭.",
+    "extra": "Between F and G: the first black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 66,
+      "pitchClass": 6
+    },
+    "reviewGroup": "keyboard-key-fsharp",
+    "answerVariants": [
+      "F♯",
+      "F#",
+      "F sharp",
+      "G♭",
+      "Gb",
+      "G flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-g-2",
+    "lesson": 6,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-g-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "G.",
+    "reverse": "Find a <b>G</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-g-2.png\" alt=\"Keyboard with one key highlighted\">G.",
+    "extra": "Between the first and second black keys in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 67,
+      "pitchClass": 7
+    },
+    "reviewGroup": "keyboard-key-g",
+    "answerVariants": [
+      "G"
+    ]
+  },
+  {
+    "id": "keyboard-key-gsharp-2",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-gsharp-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "G♯ or A♭.",
+    "reverse": "Find a <b>G♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-gsharp-2.png\" alt=\"Keyboard with one key highlighted\">G♯ or A♭.",
+    "extra": "Between G and A: the middle black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 68,
+      "pitchClass": 8
+    },
+    "reviewGroup": "keyboard-key-gsharp",
+    "answerVariants": [
+      "G♯",
+      "G#",
+      "G sharp",
+      "A♭",
+      "Ab",
+      "A flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-a-2",
+    "lesson": 7,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-a-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "A.",
+    "reverse": "Find a <b>A</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-a-2.png\" alt=\"Keyboard with one key highlighted\">A.",
+    "extra": "Between the second and third black keys in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 69,
+      "pitchClass": 9
+    },
+    "reviewGroup": "keyboard-key-a",
+    "answerVariants": [
+      "A"
+    ]
+  },
+  {
+    "id": "keyboard-key-asharp-2",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-asharp-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "A♯ or B♭.",
+    "reverse": "Find a <b>A♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-asharp-2.png\" alt=\"Keyboard with one key highlighted\">A♯ or B♭.",
+    "extra": "Between A and B: the last black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 70,
+      "pitchClass": 10
+    },
+    "reviewGroup": "keyboard-key-asharp",
+    "answerVariants": [
+      "A♯",
+      "A#",
+      "A sharp",
+      "B♭",
+      "Bb",
+      "B flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-b-2",
+    "lesson": 7,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-b-2.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "B.",
+    "reverse": "Find a <b>B</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-2.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-b-2.png\" alt=\"Keyboard with one key highlighted\">B.",
+    "extra": "Immediately right of a group of three black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 53,
+      "last": 76,
+      "target": 71,
+      "pitchClass": 11
+    },
+    "reviewGroup": "keyboard-key-b",
+    "answerVariants": [
+      "B"
+    ]
+  },
+  {
+    "id": "keyboard-key-c-3",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-c-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "C.",
+    "reverse": "Find a <b>C</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-c-3.png\" alt=\"Keyboard with one key highlighted\">C.",
+    "extra": "Immediately left of a pair of black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 72,
+      "pitchClass": 0
+    },
+    "reviewGroup": "keyboard-key-c",
+    "answerVariants": [
+      "C"
+    ]
+  },
+  {
+    "id": "keyboard-key-csharp-3",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-csharp-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "C♯ or D♭.",
+    "reverse": "Find a <b>C♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-csharp-3.png\" alt=\"Keyboard with one key highlighted\">C♯ or D♭.",
+    "extra": "Between C and D: right of C, left of D.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 73,
+      "pitchClass": 1
+    },
+    "reviewGroup": "keyboard-key-csharp",
+    "answerVariants": [
+      "C♯",
+      "C#",
+      "C sharp",
+      "D♭",
+      "Db",
+      "D flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-d-3",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-d-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "D.",
+    "reverse": "Find a <b>D</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-d-3.png\" alt=\"Keyboard with one key highlighted\">D.",
+    "extra": "Between the two black keys in a pair.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 74,
+      "pitchClass": 2
+    },
+    "reviewGroup": "keyboard-key-d",
+    "answerVariants": [
+      "D"
+    ]
+  },
+  {
+    "id": "keyboard-key-dsharp-3",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-dsharp-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "D♯ or E♭.",
+    "reverse": "Find a <b>D♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-dsharp-3.png\" alt=\"Keyboard with one key highlighted\">D♯ or E♭.",
+    "extra": "Between D and E: right of D, left of E.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 75,
+      "pitchClass": 3
+    },
+    "reviewGroup": "keyboard-key-dsharp",
+    "answerVariants": [
+      "D♯",
+      "D#",
+      "D sharp",
+      "E♭",
+      "Eb",
+      "E flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-e-3",
+    "lesson": 1,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-e-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "E.",
+    "reverse": "Find a <b>E</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-e-3.png\" alt=\"Keyboard with one key highlighted\">E.",
+    "extra": "Immediately right of a pair of black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 76,
+      "pitchClass": 4
+    },
+    "reviewGroup": "keyboard-key-e",
+    "answerVariants": [
+      "E"
+    ]
+  },
+  {
+    "id": "keyboard-key-f-3",
+    "lesson": 6,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-f-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "F.",
+    "reverse": "Find a <b>F</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-f-3.png\" alt=\"Keyboard with one key highlighted\">F.",
+    "extra": "Immediately left of a group of three black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 77,
+      "pitchClass": 5
+    },
+    "reviewGroup": "keyboard-key-f",
+    "answerVariants": [
+      "F"
+    ]
+  },
+  {
+    "id": "keyboard-key-fsharp-3",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-fsharp-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "F♯ or G♭.",
+    "reverse": "Find a <b>F♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-fsharp-3.png\" alt=\"Keyboard with one key highlighted\">F♯ or G♭.",
+    "extra": "Between F and G: the first black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 78,
+      "pitchClass": 6
+    },
+    "reviewGroup": "keyboard-key-fsharp",
+    "answerVariants": [
+      "F♯",
+      "F#",
+      "F sharp",
+      "G♭",
+      "Gb",
+      "G flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-g-3",
+    "lesson": 6,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-g-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "G.",
+    "reverse": "Find a <b>G</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-g-3.png\" alt=\"Keyboard with one key highlighted\">G.",
+    "extra": "Between the first and second black keys in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 79,
+      "pitchClass": 7
+    },
+    "reviewGroup": "keyboard-key-g",
+    "answerVariants": [
+      "G"
+    ]
+  },
+  {
+    "id": "keyboard-key-gsharp-3",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-gsharp-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "G♯ or A♭.",
+    "reverse": "Find a <b>G♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-gsharp-3.png\" alt=\"Keyboard with one key highlighted\">G♯ or A♭.",
+    "extra": "Between G and A: the middle black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 80,
+      "pitchClass": 8
+    },
+    "reviewGroup": "keyboard-key-gsharp",
+    "answerVariants": [
+      "G♯",
+      "G#",
+      "G sharp",
+      "A♭",
+      "Ab",
+      "A flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-a-3",
+    "lesson": 7,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-a-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "A.",
+    "reverse": "Find a <b>A</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-a-3.png\" alt=\"Keyboard with one key highlighted\">A.",
+    "extra": "Between the second and third black keys in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 81,
+      "pitchClass": 9
+    },
+    "reviewGroup": "keyboard-key-a",
+    "answerVariants": [
+      "A"
+    ]
+  },
+  {
+    "id": "keyboard-key-asharp-3",
+    "lesson": 12,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-asharp-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "A♯ or B♭.",
+    "reverse": "Find a <b>A♯</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-asharp-3.png\" alt=\"Keyboard with one key highlighted\">A♯ or B♭.",
+    "extra": "Between A and B: the last black key in a group of three.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/20",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 82,
+      "pitchClass": 10
+    },
+    "reviewGroup": "keyboard-key-asharp",
+    "answerVariants": [
+      "A♯",
+      "A#",
+      "A sharp",
+      "B♭",
+      "Bb",
+      "B flat"
+    ]
+  },
+  {
+    "id": "keyboard-key-b-3",
+    "lesson": 7,
+    "front": "Name the highlighted piano key. No octave number is needed.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-b-3.png\" alt=\"Keyboard with one key highlighted\">",
+    "back": "B.",
+    "reverse": "Find a <b>B</b> on this keyboard. Any octave is fine.<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-layout-3.png\" alt=\"Unlabelled keyboard\">",
+    "reverseAnswer": "<img class=\"notation keyboard-diagram\" src=\"migs-keyboard-key-b-3.png\" alt=\"Keyboard with one key highlighted\">B.",
+    "extra": "Immediately right of a group of three black keys.",
+    "topic": "keyboard-notes",
+    "source": "https://www.musictheory.net/lessons/10",
+    "pack": "course",
+    "keyboard": {
+      "first": 48,
+      "last": 83,
+      "target": 83,
+      "pitchClass": 11
+    },
+    "reviewGroup": "keyboard-key-b",
+    "answerVariants": [
+      "B"
+    ]
   }
 ]

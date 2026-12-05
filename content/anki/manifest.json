@@ -5,146 +5,146 @@
     {
       "lesson": 1,
       "file": "lessons-01-01.apkg",
-      "facts": 9,
-      "cards": 15
+      "facts": 18,
+      "cards": 33
     },
     {
       "lesson": 2,
       "file": "lessons-01-02.apkg",
-      "facts": 25,
-      "cards": 39
+      "facts": 34,
+      "cards": 57
     },
     {
       "lesson": 3,
       "file": "lessons-01-03.apkg",
-      "facts": 29,
-      "cards": 46
+      "facts": 38,
+      "cards": 64
     },
     {
       "lesson": 4,
       "file": "lessons-01-04.apkg",
-      "facts": 36,
-      "cards": 58
+      "facts": 45,
+      "cards": 76
     },
     {
       "lesson": 5,
       "file": "lessons-01-05.apkg",
-      "facts": 40,
-      "cards": 63
+      "facts": 49,
+      "cards": 81
     },
     {
       "lesson": 6,
       "file": "lessons-01-06.apkg",
-      "facts": 46,
-      "cards": 74
+      "facts": 61,
+      "cards": 104
     },
     {
       "lesson": 7,
       "file": "lessons-01-07.apkg",
-      "facts": 55,
-      "cards": 86
+      "facts": 76,
+      "cards": 128
     },
     {
       "lesson": 8,
       "file": "lessons-01-08.apkg",
-      "facts": 61,
-      "cards": 96
+      "facts": 82,
+      "cards": 138
     },
     {
       "lesson": 9,
       "file": "lessons-01-09.apkg",
-      "facts": 67,
-      "cards": 108
+      "facts": 88,
+      "cards": 150
     },
     {
       "lesson": 10,
       "file": "lessons-01-10.apkg",
-      "facts": 74,
-      "cards": 119
+      "facts": 95,
+      "cards": 161
     },
     {
       "lesson": 11,
       "file": "lessons-01-11.apkg",
-      "facts": 81,
-      "cards": 129
+      "facts": 102,
+      "cards": 171
     },
     {
       "lesson": 12,
       "file": "lessons-01-12.apkg",
-      "facts": 97,
-      "cards": 152
+      "facts": 133,
+      "cards": 224
     },
     {
       "lesson": 13,
       "file": "lessons-01-13.apkg",
-      "facts": 103,
-      "cards": 163
+      "facts": 139,
+      "cards": 235
     },
     {
       "lesson": 14,
       "file": "lessons-01-14.apkg",
-      "facts": 106,
-      "cards": 166
+      "facts": 142,
+      "cards": 238
     },
     {
       "lesson": 15,
       "file": "lessons-01-15.apkg",
-      "facts": 121,
-      "cards": 188
+      "facts": 157,
+      "cards": 260
     },
     {
       "lesson": 16,
       "file": "lessons-01-16.apkg",
-      "facts": 126,
-      "cards": 193
+      "facts": 162,
+      "cards": 265
     },
     {
       "lesson": 17,
       "file": "lessons-01-17.apkg",
-      "facts": 153,
-      "cards": 242
+      "facts": 189,
+      "cards": 314
     },
     {
       "lesson": 18,
       "file": "lessons-01-18.apkg",
-      "facts": 157,
-      "cards": 246
+      "facts": 193,
+      "cards": 318
     },
     {
       "lesson": 19,
       "file": "lessons-01-19.apkg",
-      "facts": 164,
-      "cards": 255
+      "facts": 200,
+      "cards": 327
     },
     {
       "lesson": 20,
       "file": "lessons-01-20.apkg",
-      "facts": 243,
-      "cards": 390
+      "facts": 279,
+      "cards": 462
     },
     {
       "lesson": 21,
       "file": "lessons-01-21.apkg",
-      "facts": 245,
-      "cards": 392
+      "facts": 281,
+      "cards": 464
     },
     {
       "lesson": 22,
       "file": "lessons-01-22.apkg",
-      "facts": 250,
-      "cards": 397
+      "facts": 286,
+      "cards": 469
     },
     {
       "lesson": 23,
       "file": "lessons-01-23.apkg",
-      "facts": 264,
-      "cards": 411
+      "facts": 300,
+      "cards": 483
     },
     {
       "lesson": 24,
       "file": "lessons-01-24.apkg",
-      "facts": 266,
-      "cards": 413
+      "facts": 302,
+      "cards": 485
     }
   ],
   "optional": [
@@ -175,8 +175,8 @@
       "id": "complete",
       "title": "Complete prepared library",
       "file": "complete-library.apkg",
-      "facts": 385,
-      "cards": 586
+      "facts": 421,
+      "cards": 658
     }
   ],
   "media": [
@@ -213,6 +213,45 @@
     "migs-g-signature-fs.png",
     "migs-half-note.png",
     "migs-half-rest.png",
+    "migs-keyboard-key-a-1.png",
+    "migs-keyboard-key-a-2.png",
+    "migs-keyboard-key-a-3.png",
+    "migs-keyboard-key-asharp-1.png",
+    "migs-keyboard-key-asharp-2.png",
+    "migs-keyboard-key-asharp-3.png",
+    "migs-keyboard-key-b-1.png",
+    "migs-keyboard-key-b-2.png",
+    "migs-keyboard-key-b-3.png",
+    "migs-keyboard-key-c-1.png",
+    "migs-keyboard-key-c-2.png",
+    "migs-keyboard-key-c-3.png",
+    "migs-keyboard-key-csharp-1.png",
+    "migs-keyboard-key-csharp-2.png",
+    "migs-keyboard-key-csharp-3.png",
+    "migs-keyboard-key-d-1.png",
+    "migs-keyboard-key-d-2.png",
+    "migs-keyboard-key-d-3.png",
+    "migs-keyboard-key-dsharp-1.png",
+    "migs-keyboard-key-dsharp-2.png",
+    "migs-keyboard-key-dsharp-3.png",
+    "migs-keyboard-key-e-1.png",
+    "migs-keyboard-key-e-2.png",
+    "migs-keyboard-key-e-3.png",
+    "migs-keyboard-key-f-1.png",
+    "migs-keyboard-key-f-2.png",
+    "migs-keyboard-key-f-3.png",
+    "migs-keyboard-key-fsharp-1.png",
+    "migs-keyboard-key-fsharp-2.png",
+    "migs-keyboard-key-fsharp-3.png",
+    "migs-keyboard-key-g-1.png",
+    "migs-keyboard-key-g-2.png",
+    "migs-keyboard-key-g-3.png",
+    "migs-keyboard-key-gsharp-1.png",
+    "migs-keyboard-key-gsharp-2.png",
+    "migs-keyboard-key-gsharp-3.png",
+    "migs-keyboard-layout-1.png",
+    "migs-keyboard-layout-2.png",
+    "migs-keyboard-layout-3.png",
     "migs-keysig-a.png",
     "migs-keysig-aes.png",
     "migs-keysig-b.png",
@@ -266,6 +305,6 @@
     "migs-whole-note.png",
     "migs-whole-rest.png"
   ],
-  "preparedFacts": 385,
-  "preparedCards": 586
+  "preparedFacts": 421,
+  "preparedCards": 658
 }

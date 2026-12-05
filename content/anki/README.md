@@ -1,6 +1,6 @@
 # Music theory cards
 
-Original questions and LilyPond diagrams for Migs Keys. The library currently contains 385 facts and 586 cards. Some facts have a separate reverse card; others deliberately use one clear question. Lessons 1–6 contain 46 facts / 74 cards.
+Original questions, LilyPond notation and keyboard diagrams for Migs Keys. The library currently contains 421 facts and 658 cards. Some facts have a separate reverse card; others deliberately use one clear question. Lessons 1–6 contain 61 facts / 104 cards.
 
 ## Study on the website
 
@@ -17,6 +17,7 @@ Optional song packs are independent of the core lesson release. A full library a
 ## Authoring and rebuilding
 
 - `scripts/anki-content.py`: first six lessons and optional song facts.
+- `scripts/anki-keyboards.py`: original keyboard images and 36 paired facts across three layouts.
 - `scripts/anki-future.py`: larger theory library and the reviewed release map for lessons 7–12.
 - `notes.json`: generated questions, answers, stable identities, and references.
 - `images.json`, `source/`, `media/`: notation specifications, LilyPond sources, and PNGs.
