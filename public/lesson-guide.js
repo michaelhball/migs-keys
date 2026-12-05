@@ -1,4 +1,5 @@
-import { notation } from './music.js';
+import {lessonStudies, measures, handsFor, notation} from './music.js';
+import {markdown, escapeHtml as esc} from './markdown.js';
 
 function positionDiagram(hand) {
   const left = hand === 'left', octave = left ? 3 : 4;
@@ -32,4 +33,38 @@ export function lessonGuide(id) {
     return `<section class="staff-guide"><h2>${setup[0]}</h2><p>${setup[1]}</p>${notation(sample, false)}<p>${setup[3]}</p><p class="fine">Read the noteheads first. Show fingering adds suggested fingers to the exercise; piano view keeps finger guidance.</p></section>`;
   }
   return '';
+}
+
+// Whole-bar references keep the original rhythm, accidental context and bar numbers.
+// Only lesson content opts in; ordinary Markdown never executes embedded HTML.
+const marker = /^<!-- score: ([a-z0-9-]+) bars=(\d+)(?:-(\d+))? hands=(right|left|both)(?: lesson=(\d+))? -->$/gm;
+
+export function scoreReferences(lesson, lessons = [lesson]) {
+  return [...lesson.markdown.matchAll(marker)].map(match => {
+    const [, studyId, start, end = start, hand, sourceId] = match;
+    const source = sourceId ? lessons.find(l => l.id === Number(sourceId)) : lesson;
+    const study = source && lessonStudies(source).find(s => s.id === studyId);
+    if (!study) throw Error(`Lesson ${lesson.id}: unknown score reference ${sourceId || lesson.id}/${studyId}`);
+    const bars = measures(study.exercise), from = Number(start), to = Number(end);
+    if (from < 1 || to < from || to > bars.length) throw Error(`Lesson ${lesson.id}: invalid bar range ${from}–${to} for ${studyId}`);
+    const hands = hand === 'both' ? handsFor(study.exercise) : [hand];
+    if (hands.some(h => !handsFor(study.exercise).includes(h))) throw Error(`Lesson ${lesson.id}: no ${hand} hand in ${studyId}`);
+    const exercise = {...study.exercise, events: bars.slice(from - 1, to).flatMap(bar => bar.map(({event}) => event))};
+    return {match, source, study, exercise, hands, from, to};
+  });
+}
+
+export function lessonBody(lesson, lessons, showFingering) {
+  let html = '', cursor = 0;
+  for (const ref of scoreReferences(lesson, lessons)) {
+    html += markdown(lesson.markdown.slice(cursor, ref.match.index));
+    const label = `${ref.source.id !== lesson.id ? `Lesson ${ref.source.id} · ` : ''}${ref.study.title} · ${ref.from === ref.to ? `bar ${ref.from}` : `bars ${ref.from}–${ref.to}`}`;
+    const hands = ref.hands.length === 2 ? 'Both hands' : `${ref.hands[0] === 'right' ? 'Right' : 'Left'} hand`;
+    const open = ref.source.id === lesson.id
+      ? `<button class="button small outline" data-action="lesson-reference" data-study="${esc(ref.study.id)}">Open this exercise in player</button>`
+      : `<a class="button small outline" href="#lesson/${ref.source.id}">Open Lesson ${ref.source.id}</a>`;
+    html += `<figure class="lesson-score-reference" data-score-reference="${esc(ref.study.id)}" data-source-lesson="${ref.source.id}" data-bars="${ref.from}-${ref.to}" data-hands="${ref.hands.join(' ')}"><figcaption>${esc(label)}<span>${hands}</span></figcaption>${notation(ref.exercise, showFingering, {barOffset: ref.from - 1, hands: ref.hands})}${open}</figure>`;
+    cursor = ref.match.index + ref.match[0].length;
+  }
+  return html + markdown(lesson.markdown.slice(cursor));
 }

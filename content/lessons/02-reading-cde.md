@@ -10,15 +10,23 @@ A staff has five horizontal lines and four spaces between them. Count both from 
 - **D4** sits in the space just below the bottom staff line, between middle C and E.
 - **E4** sits on the bottom staff line.
 
-In the player above, choose **Sheet music**. Find the bottom line first. Then identify notes on that line, just below it, or on the extra line. Higher positions here mean higher-sounding keys, to the right on the keyboard. The small numbers are finger suggestions, not pitch names.
+Use the score below. Find the bottom line first. Then identify notes on that line, just below it, or on the extra line. Higher positions here mean higher-sounding keys, to the right on the keyboard. The small numbers are finger suggestions, not pitch names.
+
+<!-- score: main bars=1-2 hands=right -->
 
 ## Practise · about 15–20 minutes
 
 1. **Locate the keys.** Put right-hand fingers 1, 2, and 3 on middle C, D, and E. On keyboards without octave labels, use the C nearest the physical centre as a starting guide; ask me if its octave is unclear.
 2. **Read without playing.** Say the first four note names from the staff. Use Piano view and its Next button to check the highlighted keys, then return to the staff.
 3. **Play four notes slowly.** Begin with E, using finger 3. Look at the next written note before playing it. If you need to stop, stop; choose a slower pulse on the next attempt.
+
+<!-- score: main bars=1 hands=right -->
 4. **Read the second bar.** Identify each note by its position. Play the four notes, then try the two bars together.
+
+<!-- score: main bars=2 hands=right -->
 5. **Practise the join.** Work on notes 3–6: C, D, C, C. Count “3, 4, 1, 2”. Then start one note earlier and finish one note later before returning to the whole phrase.
+
+<!-- score: main bars=1-2 hands=right -->
 6. **Check reading rather than memory.** Point to a note in the middle of the staff and play just that note. Try several positions in a different order.
 
 All notes in this exercise last one beat. The 4/4 marking means four quarter-note beats in each bar. A filled oval with a stem is a quarter note. The vertical line divides the bars.

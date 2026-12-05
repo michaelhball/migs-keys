@@ -14,6 +14,10 @@ Sharps or flats placed **after the clef, before the time signature at the beginn
 
 In the treble clef, the top line is **F5**. The key-signature sharp is centred on that line, so its vertical position identifies the letter **F**. As a key-signature instruction it applies to every F, including **F4 in the bottom space**. It does not apply to all notes on that top line only, nor does it mean every note in the piece is sharp.
 
+<!-- score: g-scale bars=1-2 hands=right -->
+
+<!-- score: hymn-connection bars=1-2 hands=right -->
+
 The bass staff carries the same signature in a different position: F3 is its fourth line from the bottom. The clef changes how you read the staff; the signature still says F-sharp.
 
 With no sharps or flats, **C major** uses C D E F G A B C. **G major** uses G A B C D E F♯ G. Both follow the whole-step/half-step pattern from Lesson 7. G major needs F♯ so that E–F♯ is a whole tone and F♯–G is a semitone. A signature alone does not identify a unique key: G major shares its signature with E minor, a later topic. Today's examples are in G major.
@@ -24,9 +28,13 @@ With no sharps or flats, **C major** uses C D E F G A B C. **G major** uses G A 
 
 Right thumb on C4; fingers 2–5 over D4–G4. The first note is E4 with finger 3. This is the eight-bar Ode to Joy opening from Lesson 11.
 
+<!-- score: main bars=1-2 hands=right -->
+
 Listen to its first two bars without watching the keyboard. Try to find them by ear, then check the score. If you already remember the tune, hum the intended sound before playing it. The task is to connect sound with keys, not to forget what you have learned.
 
 Read the whole theme, retaining its dotted endings. When the notes are familiar, select B.
+
+<!-- score: main bars=3-8 hands=right -->
 
 ## B · The same theme in G
 
@@ -36,11 +44,19 @@ The mapping is C→G, D→A, E→B, F→C, G→D. **Transposition** moves every 
 
 This particular tune never reaches an F in its G-major version, so it uses only white keys even though the score has an F♯ key signature. A key signature does not require every altered note to appear in every melody.
 
+<!-- score: in-g bars=1-4 hands=right -->
+
 Learn bars 1–4 in G, then bars 5–8. Compare the last two bars in C and G. Name E or B as the starting note before changing versions.
+
+<!-- score: main bars=7-8 hands=right -->
+
+<!-- score: in-g bars=7-8 hands=right -->
 
 ## C · G-major scale
 
 Play **G4 A4 B4 C5 D5 E5 F♯5 G5** with fingers **1 2 3 1 2 3 4 5**. Descend with **5 4 3 2 1 3 2 1**. The top G sounds twice in the exercise, once at each direction's start. The left hand rests.
+
+<!-- score: g-scale bars=1-4 hands=right -->
 
 New treble positions: **E5 is the top space, F5 the top line, and G5 the space immediately above the staff**. F♯5 has the same staff position as F5; the signature changes the pitch you play.
 
@@ -52,13 +68,19 @@ In the local G-major arrangement, bar 4's descending right-hand notes are **C5 B
 
 Exercise D begins with those pitches as **quarter notes over two bars** to give you more reading time, then adds a short original answer. This is a pitch-reading study with a deliberately slower written rhythm. Its finger suggestions suit this study; the song viewer may use different fingers for its preceding phrase.
 
+<!-- score: hymn-connection bars=1-4 hands=right -->
+
 Learn D, then open [Lord of the Dance](#song/lord-of-the-dance), select the verse, and find bar 4. Step through its original eighth-note figure in Piano view, then read it in Sheet music. The sharp on F5's line also governs those lower F4 notes.
 
 ## E · A natural temporarily changes the instruction
 
 A **natural sign (♮)** cancels the sharp or flat that would otherwise apply. Exercise E remains in G major, but bar 1 goes **F♯4, F4, F4, G4**. A natural appears at the first F-natural. The next F in that octave stays natural for the rest of the bar.
 
+<!-- score: naturals bars=1-2 hands=right -->
+
 At the start of bar 2, F becomes F♯ again because the local cancellation has ended and the key signature still applies. Bar 3 cancels it again; bar 4 restores it through the signature. Read these changes before pressing any keys, then play one note per beat.
+
+<!-- score: naturals bars=3-4 hands=right -->
 
 This differs from changing the key signature itself. We have changed a local note, not declared a new key.
 

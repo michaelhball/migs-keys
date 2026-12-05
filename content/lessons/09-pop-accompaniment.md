@@ -15,23 +15,41 @@ All four right-hand shapes are in root position, with fingers **1–3–5**:
 
 Move the whole right hand between shapes. The new high note **D5** is on the **fourth treble line**. G major here means the chord G–B–D; we are not learning its full scale yet.
 
+<!-- score: main bars=3-4 hands=right -->
+
 ## Place the left hand
 
 Start with little finger **5 on C3**, as in Lesson 4. For this exercise, move the whole left hand and use 5 for each bass note. Do not stretch to leave it on C3.
 
 **A2** is two white-key steps left of C3. **F2** is farther left, immediately before a group of three black keys; **G2** is its next white key. In bass clef: **F2 is the space below the staff; G2 is the bottom line; A2 is the bottom space; C3 is the second space**. Find all four before starting.
 
+<!-- score: bass-route bars=1-4 hands=left -->
+
 ## Rhythm
 
 Play bass and chord together on **1**, hold through **2**, then release and play the same bass and chord again on **3**. Hold through **4**. Change to the next chord on the following 1. The two half notes fill each 4/4 bar.
 
+<!-- score: main bars=1 hands=both -->
+
 ## Exercise A · step by step
 
 1. Learn the right-hand F and G shapes separately. Play their notes broken, then together. Read each shape before checking the piano view.
+
+<!-- score: main bars=3-4 hands=right -->
 2. Play the right-hand sequence C–Am–F–G. Pause between chords while learning the moves; then try two half notes per bar at a slow steady pace.
+
+<!-- score: main bars=1-4 hands=right -->
 3. Play the left bass sequence alone. Look toward the destination before moving.
+
+<!-- score: main bars=1-4 hands=left -->
 4. Combine C for one bar. Then combine C and Am for two bars. Keep the bass quieter than the right hand on acoustic piano.
+
+<!-- score: main bars=1-2 hands=both -->
 5. Practise the harder joins **Am→F** and **G→C** separately. Include beats 3–4 of the old chord and beats 1–2 of the new one. Release before moving; a small gap is acceptable while learning.
+
+<!-- score: main bars=2-3 hands=both -->
+
+<!-- score: main bars=4-5 hands=both -->
 6. Join the four-bar loop, then play both repetitions. Do not speed up until you can prepare the largest move in time.
 
 ## Try another sound
@@ -52,11 +70,15 @@ The extra exercises use the same four chords. No new chord vocabulary is require
 
 Play C3, A2, F2 and G2 with the left hand alone. Each sounds twice in its bar, on counts 1 and 3. Move the whole hand with finger 5 rather than holding a wide stretch. Read the bass-clef location, find the key, then look ahead before the next move.
 
+<!-- score: bass-route bars=1-4 hands=left -->
+
 When the route is clear, return to A for one four-bar cycle with both hands. The point of this separate study is to remove uncertainty about the jumps before coordinating them with chords.
 
 ### C · Broken chords with bass
 
 The right hand now plays **root–middle–top–middle** as four quarter notes. The left root enters on 1 and 3 and releases on 2 and 4. These bass notes last one beat, unlike A's half notes.
+
+<!-- score: broken bars=1-4 hands=both -->
 
 Learn each right-hand pattern separately. Add the bass to one bar, then practise the last two beats of one chord into the first two of the next. Play all eight bars only after the two largest moves feel predictable.
 
@@ -72,6 +94,12 @@ This longer score uses a different progression:
 | 13–16 | C – Am – G – C |
 
 Use two half-note attacks in each bar, as in A. Learn each four-bar phrase, then overlap the joins at bars 4–5, 8–9 and 12–13. Read the final C as a destination; hold its written duration rather than stopping early because the piece feels finished.
+
+<!-- score: long-accompaniment bars=4-5 hands=both -->
+
+<!-- score: long-accompaniment bars=8-9 hands=both -->
+
+<!-- score: long-accompaniment bars=12-13 hands=both -->
 
 ## A musical comparison
 

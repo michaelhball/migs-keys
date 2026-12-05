@@ -18,12 +18,20 @@ The bass clef, also called the F clef, is the curled symbol with two dots. The d
 
 These are lower notes than the C, D, and E in the treble-clef lessons. A clef changes which pitches the staff positions represent.
 
+<!-- score: main bars=1 hands=left -->
+
 ## Practise · about 15–20 minutes
 
 1. **Read before playing.** Find the middle line (D3). The space just below it is C3; the space just above it is E3. Point to each note in the first bar and say its name. Then play C3, D3, and E3 separately. Use the left-hand keyboard display to check which octave is playing.
 2. Read and play the first bar: C, D, E, D, using 5, 4, 3, 4. Start without the metronome if you need time to find the fingers.
+
+<!-- score: main bars=1 hands=left -->
 3. Read and play the second bar: E, D, C, C. For the repeated C, release and press the key again on the next beat.
+
+<!-- score: main bars=2 hands=left -->
 4. Practise notes 3–6: E, D, E, D. Keep the gaps even through the change of bar.
+
+<!-- score: main bars=1-2 hands=left -->
 5. Play the whole phrase. Compare the loudness of the little, ring, and middle fingers. Aim for comfortable, reasonably even notes; do not force weak-feeling fingers.
 
 ## Listen and answer

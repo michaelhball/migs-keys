@@ -38,6 +38,23 @@ try {
     await poll(()=>evaluate('document.querySelector("h1")?.textContent==='+JSON.stringify(lesson.title)+'&&!!document.querySelector("#lesson-study")'),'lesson '+lesson.id);
     const studies=[{id:'main',exercise:lesson.exercise},...lesson.studies];
     assert.equal(await evaluate('document.querySelector("#lesson-study").options.length'),studies.length);
+    assert.ok(await evaluate('document.querySelectorAll("#lesson-steps .lesson-score-reference").length')>0);
+    if(lesson.id===6) {
+      await evaluate(`document.querySelector('[data-score-reference="steps-skips"][data-bars="3-4"]').scrollIntoView({behavior:'instant',block:'center'})`);
+      await writeFile(path.join(temp,'lesson-6-reference.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+      await evaluate(`document.querySelector('[data-score-reference="steps-skips"] [data-action="lesson-reference"]').click()`);
+      await poll(()=>evaluate('document.querySelector("#lesson-study").value==="steps-skips"&&!document.querySelector("#lesson-study").disabled'),'reference opens B');
+      assert.match(await evaluate('document.querySelector("#lesson-player").textContent'),/Steps and skips/);
+      await evaluate('document.querySelector("[data-action=lesson-fingering]").click()');
+      await poll(()=>evaluate('!document.querySelector("#lesson-steps .score-fingering")'),'reference fingering hidden');
+      await evaluate('document.querySelector("[data-action=lesson-fingering]").click()');
+      await poll(()=>evaluate('!!document.querySelector("#lesson-steps .score-fingering")'),'reference fingering shown');
+      await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+      await evaluate(`document.querySelector('[data-score-reference="steps-skips"][data-bars="3-4"]').scrollIntoView({behavior:'instant',block:'center'})`);
+      assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'),'no horizontal page overflow');
+      await writeFile(path.join(temp,'lesson-6-reference-mobile.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+      await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
+    }
     for(const study of studies) {
       await evaluate(`{const s=document.querySelector('#lesson-study');s.value=${JSON.stringify(study.id)};s.dispatchEvent(new Event('change',{bubbles:true}));}`);
       await poll(()=>evaluate('!document.querySelector("#lesson-study").disabled'),'save exercise');

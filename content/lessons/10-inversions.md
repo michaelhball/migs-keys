@@ -21,14 +21,28 @@ Use fingers **1–3–5** for these right-hand shapes:
 
 **B3** is the white key immediately left of middle C. On the treble staff it is the space just below middle C’s ledger line. Move the hand slightly for each shape. In the F shape, the thumb-to-middle-finger distance is wider than in C; do not force it. If 1–2–5 is more comfortable for C–F–A, use it consistently and make a journal note.
 
+<!-- score: shape-comparison bars=1-4 hands=right -->
+
 ## Exercise A · step by step
 
 1. Play each right-hand shape slowly. Name all three notes to check that changing their order has preserved the chord.
 2. Alternate C and Am. Notice that C and E stay on the same keys while G moves to A. Both written chords are still rearticulated; no tie is shown.
+
+<!-- score: main bars=1-2 hands=right -->
 3. Add F and G. Practise F→G and G→C without bass, then with the bass notes from Lesson 9.
+
+<!-- score: main bars=3-4 hands=both -->
+
+<!-- score: main bars=4-5 hands=both -->
 4. Play bars 1–4: C–Am–F–G. As before, play together on 1 and 3, holding each half note for two beats.
+
+<!-- score: main bars=1-4 hands=both -->
 5. Bars 5–12 repeat this loop twice. Keep the changes even, then learn the ending **C–F–G–C** in bars 13–16.
+
+<!-- score: main bars=13-16 hands=both -->
 6. Join bars 12–13 and play the full 16-bar accompaniment. Make the final C sound like an ending by holding its full written value, then releasing together.
+
+<!-- score: main bars=12-13 hands=both -->
 
 ## Listen to the changes
 
@@ -48,19 +62,29 @@ A is the longer block-chord accompaniment. B isolates its four shapes; C and D p
 
 Play one whole-note chord per bar with the right hand alone. Hold each for all four counts. Notice the two notes C and E that remain in place between C major and Am, and the two notes C and A that remain between Am and F.
 
+<!-- score: shape-comparison bars=1-4 hands=right -->
+
 Release and play each written chord again even when it shares notes with the previous shape: the score has no ties. Compare the shapes with the root-position versions from Lesson 9. The name of the chord remains the same because its pitch classes have not changed.
 
 ### C · Compact broken-chord accompaniment
 
 Use **lowest–middle–highest–middle** in the right hand, one note per beat. The left root sounds on 1 and 3 for one beat, then rests. For Am, the right-hand line is C4–E4–A4–E4 while the bass is A2. The lowest right-hand note is C, but the complete harmony has A underneath it.
 
+<!-- score: broken bars=1-4 hands=both -->
+
 The first four bars are C–Am–F–G. The second four end C–F–G–C. Practise the change between these phrases without relying on another identical loop.
+
+<!-- score: broken bars=5-8 hands=both -->
 
 ### D · Chords above a lighter bass
 
 Now play the right-hand chord on every numbered beat, while the bass enters only on 1 and 3. This keeps the right hand active as the left alternates between a note and a rest. Each printed chord and bass note lasts one beat.
 
+<!-- score: rhythmic-accompaniment bars=1-4 hands=both -->
+
 Learn bars 1–4, then the Am–F–G–C answer in bars 5–8. Try a quieter bass and keep the repeated chords even. Change the sound preset only after the rhythm is reliable, so you can compare the same playing on acoustic and electric piano.
+
+<!-- score: rhythmic-accompaniment bars=5-8 hands=both -->
 
 ## Diagnose one change
 

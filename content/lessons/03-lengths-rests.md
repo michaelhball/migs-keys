@@ -8,12 +8,20 @@ In this 4/4 exercise, a **quarter note** (filled head and stem) lasts one beat. 
 
 The first bar is C for one beat, D for one beat, then E for two beats. The second bar is D for one beat, C for one beat, then two silent beats. Use Piano view to step through the events; the position label shows the count where each begins.
 
+<!-- score: main bars=1-2 hands=right -->
+
 ## Practise · about 15 minutes
 
 1. **Count without keys.** Count “1, 2, 3, 4” twice. Tap on 1, 2, and 3 in the first bar, then on 1 and 2 in the second. Keep counting on the other beats without another tap.
 2. **Play the first bar.** Use fingers 1, 2, and 3 for C, D, and E. Press E on beat 3, keep it down through beat 4, and release it as the next bar starts.
+
+<!-- score: main bars=1 hands=right -->
 3. **Play the second bar.** Play D on 1 and C on 2. Release C on 3 and keep counting “3, 4” in silence.
+
+<!-- score: main bars=2 hands=right -->
 4. **Join the bars.** Practise the held E followed by D and C. Count “3, 4, 1, 2”. Listen for the change from one held note to separate notes.
+
+<!-- score: main bars=1-2 hands=right -->
 5. **Repeat after the rest.** Keep the metronome running through the silence, then restart on the next 1. If you lose the count, tap the rhythm again before adding pitches.
 
 Choose a slow tempo you can count comfortably. A longer note is held; it is not struck again on every click. Use Listen to check the rhythm, then try with only the metronome.

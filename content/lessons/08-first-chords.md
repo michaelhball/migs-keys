@@ -6,7 +6,11 @@ Play three notes together and move between **C major** and **A minor**. A three-
 
 For **C major**, put fingers **1–3–5 on C4–E4–G4**. You met these notes as a broken chord in Lesson 6. Now sound all three together. Rest the unused fingers near D and F.
 
+<!-- score: main bars=1 hands=right -->
+
 For **A minor (Am)**, move the entire hand left: **1–3–5 on A3–C4–E4**. A3 is two white-key steps left of middle C: C4, B3, A3. On the treble staff, A3 is on the **second ledger line below** the staff. Do not leave the thumb at C while reaching for A.
+
+<!-- score: main bars=3 hands=right -->
 
 The **root** names the chord: C for C major, A for A minor. With that root as the lowest note, these shapes are in **root position**. “Major” and “minor” describe different chord structures; listen to their different sound without assuming every major chord must sound happy or every minor chord sad.
 
@@ -14,13 +18,21 @@ The **root** names the chord: C for C major, A for A minor. With that root as th
 
 Noteheads stacked above each other are played together. They share a stem and duration. Each chord here is a **half note**, followed by a **half rest**: play on 1, hold through 2, release on 3, and remain silent through 4. Use that silence to move and prepare.
 
+<!-- score: main bars=1 hands=right -->
+
 ## Exercise A · step by step
 
 1. Play C, E and G separately, then together. Listen for whether one note arrives late. Try again at a comfortable volume with the fingers already touching their keys.
 2. Release and move to A–C–E. Play it separately, then together. Keep the wrist comfortable.
 3. Read bars 1–4: C, C, Am, Am. Count **play, hold, rest, prepare** over 1–2–3–4. Do not count each note in a chord as another beat.
+
+<!-- score: main bars=1-4 hands=right -->
 4. Read bars 5–8: C, Am, Am, C. Rehearse the move from bar 5 to 6 and bar 7 to 8. The chord and the rest must each last two beats.
+
+<!-- score: main bars=5-8 hands=right -->
 5. Join bars 4–5, then play all eight bars. The left hand can rest throughout this exercise.
+
+<!-- score: main bars=4-5 hands=right -->
 
 ## Listen
 
@@ -42,11 +54,17 @@ A introduces the two block-chord shapes. Select B, C or D to load a different sc
 
 Instead of pressing the three notes together, play **lowest–middle–highest–middle**, one note per beat. For C that is C4–E4–G4–E4; for Am it is A3–C4–E4–C4. Use fingers 1–3–5–3. This is a common way of turning chord notes into accompaniment.
 
+<!-- score: broken bars=1-4 hands=right -->
+
 The first four bars alternate C and Am. The second four begin with Am, so read the order. The most useful short practice unit is the last middle note of one bar into the lowest note of the next. Move the hand as a unit between the two shapes.
+
+<!-- score: broken bars=5-8 hands=right -->
 
 ### C · Chords in a new rhythm
 
 Return to block chords, but sound them on **1, 2 and 3**, holding the third chord through 4. The notes of each chord must still arrive together. Do not turn the half note on 3 into two repeated quarter-note attacks.
+
+<!-- score: rhythm bars=1-4 hands=right -->
 
 Try one bar on C first. Then change to Am without losing the rhythm. Compare the sound with B: the harmony is the same, but the texture and attacks differ.
 
@@ -54,7 +72,11 @@ Try one bar on C first. Then change to Am without losing the rhythm. Compare the
 
 This eight-bar right-hand melody takes its pitches from the C and Am shapes. Each bar contains two quarter notes followed by a half note. Some bars rise, others descend or skip to the top note first.
 
+<!-- score: melody bars=1-4 hands=right -->
+
 Learn bars 1–4, then read the changed order in bars 5–8. Practise the move from the final E of bar 7 to the G beginning bar 8. After playing, sound the two block chords and hear how the melody relates to them.
+
+<!-- score: melody bars=5-8 hands=right -->
 
 ## Listening task and session plan
 

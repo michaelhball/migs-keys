@@ -12,16 +12,32 @@ In 4/4, each quarter note lasts one beat. An **eighth note** lasts half a beat. 
 
 A dot adds half the original note value. A **dotted quarter** lasts **1½ beats**, or three eighth notes. In bar 4, play E on **1**, hold through **1 & 2**, play D on **2 &**, then play D again on **3**, holding through **4**. The D on 2 & and the D on 3 are separate notes, so release and play again. Bar 8 uses the same rhythm on D, C, C.
 
+<!-- score: main bars=4 hands=right -->
+
+<!-- score: main bars=8 hands=right -->
+
 [Musictheory.net: note duration](https://www.musictheory.net/lessons/11) and [dots and ties](https://www.musictheory.net/lessons/14) show these shapes. Focus on eighth notes and the single dot today.
 
 ## Exercise A · step by step
 
 1. Say the notes of bars 1–2, then play them. Every note there is a quarter note.
+
+<!-- score: main bars=1-2 hands=right -->
 2. Clap bar 4’s attacks while counting eight subdivisions: clap on **1**, **2 &**, and **3**. Keep counting while holding or remaining silent.
 3. Play bar 4 on the piano. Check that the first E is three times as long as the short D which follows it.
+
+<!-- score: main bars=4 hands=right -->
 4. Learn bars 3–4, then join bars 2–3. Play the first four bars at a steady slow tempo.
+
+<!-- score: main bars=2-3 hands=right -->
+
+<!-- score: main bars=3-4 hands=right -->
 5. Learn bars 5–8. Bars 5–7 repeat bars 1–3; the final bar changes the ending. Read that difference rather than relying on muscle memory.
+
+<!-- score: main bars=5-8 hands=right -->
 6. Join bars 4–5, then play all eight bars. Keep the half notes long enough and avoid accelerating through repeated notes.
+
+<!-- score: main bars=4-5 hands=right -->
 
 ## Shape a phrase
 
@@ -41,19 +57,27 @@ The additional studies retain the same five-note hand position. That keeps the f
 
 This four-bar study contrasts three patterns. Bar 1 has quarter notes on the numbered beats. Bar 2 begins with two eighth notes on 1 and 1 &, followed by quarter notes on 2, 3 and 4. Bars 3–4 use the dotted-quarter, eighth, half-note pattern from Ode to Joy.
 
+<!-- score: rhythm bars=1-4 hands=right -->
+
 Clap the attacks while continuing to speak all eight subdivisions. Then play. If the short note is early, keep saying “1 & 2” while holding the dotted note; the next attack belongs on “2 &”. Keep the subdivision speed the same across bar lines.
 
 ### C · New melody with dotted endings
 
 This original eight-bar melody alternates quarter-note movement with dotted endings. The durations are familiar, but the pitches are different. Bar 2 is G–E–D; bar 4 is D–C–C. Do not play the remembered Ode to Joy notes when the new score shows something else.
 
+<!-- score: answer bars=1-4 hands=right -->
+
 Learn two bars at a time, then connect the pairs with overlaps. Try reading bars 5–6 first on the next session. This tests whether you know the notation independently of the opening.
+
+<!-- score: answer bars=5-6 hands=right -->
 
 ### D · Theme followed by a new answer
 
 This 16-bar study joins the eight-bar Ode to Joy opening to the original melody from C. The first half is Beethoven's theme; the second half is a course exercise, not a continuation of his composition.
 
 Rehearse bars 8–9: hold the final C for two beats, then play C again to begin the answer. Keep one pulse throughout. Give each four-bar phrase a clear ending by reducing the volume slightly without shortening its notes.
+
+<!-- score: theme-answer bars=8-9 hands=right -->
 
 ## Listening and recall
 
