@@ -53,7 +53,7 @@ Find A4, B4 and C5 from the staff without finger numbers. Play the scale slowly,
 
 ## Apply the scale in other music
 
-The **Exercise** selector separates four studies. A contains the scale and melody described above. The other studies let you test the same movements in different musical settings.
+The A–D buttons open four separate studies. A contains the scale and melody described above. The other studies let you test the same movements in different musical settings.
 
 ### B · Crossings in short phrases
 

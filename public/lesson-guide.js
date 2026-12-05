@@ -1,4 +1,4 @@
-import {lessonStudies, measures, handsFor, notation} from './music.js';
+import {lessonStudies, measures, handsFor, notation, noteName} from './music.js';
 import {markdown, escapeHtml as esc} from './markdown.js';
 
 function positionDiagram(hand) {
@@ -54,17 +54,56 @@ export function scoreReferences(lesson, lessons = [lesson]) {
   });
 }
 
-export function lessonBody(lesson, lessons, showFingering) {
+export function lessonAudioControls(tempo, actions) {
+  return `<div class="lesson-audio-controls">${actions}<label>Tempo <input class="lesson-audio-tempo" type="number" min="30" max="180" step="1" value="${tempo}"> BPM</label></div><p class="fine lesson-audio-status" role="status" aria-live="polite"></p>`;
+}
+
+export function lessonBody(lesson, lessons, showFingering, tempo = 60) {
   let html = '', cursor = 0;
-  for (const ref of scoreReferences(lesson, lessons)) {
+  for (const [index, ref] of scoreReferences(lesson, lessons).entries()) {
     html += markdown(lesson.markdown.slice(cursor, ref.match.index));
     const label = `${ref.source.id !== lesson.id ? `Lesson ${ref.source.id} · ` : ''}${ref.study.title} · ${ref.from === ref.to ? `bar ${ref.from}` : `bars ${ref.from}–${ref.to}`}`;
     const hands = ref.hands.length === 2 ? 'Both hands' : `${ref.hands[0] === 'right' ? 'Right' : 'Left'} hand`;
     const open = ref.source.id === lesson.id
-      ? `<button class="button small outline" data-action="lesson-reference" data-study="${esc(ref.study.id)}">Open this exercise in player</button>`
+      ? `<button class="text-button dark" data-action="lesson-reference" data-study="${esc(ref.study.id)}">Open full exercise in main player ↑</button>`
       : `<a class="button small outline" href="#lesson/${ref.source.id}">Open Lesson ${ref.source.id}</a>`;
-    html += `<figure class="lesson-score-reference" data-score-reference="${esc(ref.study.id)}" data-source-lesson="${ref.source.id}" data-bars="${ref.from}-${ref.to}" data-hands="${ref.hands.join(' ')}"><figcaption>${esc(label)}<span>${hands}</span></figcaption>${notation(ref.exercise, showFingering, {barOffset: ref.from - 1, hands: ref.hands})}${open}</figure>`;
+    html += `<figure class="lesson-score-reference" data-reference-index="${index}" data-score-reference="${esc(ref.study.id)}" data-source-lesson="${ref.source.id}" data-bars="${ref.from}-${ref.to}" data-hands="${ref.hands.join(' ')}"><figcaption>${esc(label)}<span>${hands}</span></figcaption>${notation(ref.exercise, showFingering, {barOffset: ref.from - 1, hands: ref.hands})}${lessonAudioControls(tempo,'<button class="button small outline" data-action="lesson-audio">▷ Listen to these bars</button>')}${open}</figure>`;
     cursor = ref.match.index + ref.match[0].length;
   }
-  return html + markdown(lesson.markdown.slice(cursor));
+  return html + markdown(lesson.markdown.slice(cursor)) + listeningPractice(lesson.id, showFingering, tempo);
+}
+
+// Original short phrases, limited to the pitches/rhythms taught by each lesson.
+const phrase = (pitches, durations = pitches.map(() => 1), hand = 'right') => ({title:'Listening answer', events:pitches.map((midi,i)=>({beats:durations[i],[hand]:midi===null?[]:[{midi}]}))});
+const chordPhrase = () => ({title:'Two chord shapes',events:[[60,64,67],[],[57,60,64],[],[57,60,64],[],[60,64,67],[]].map(ns=>({beats:2,right:ns.map(midi=>({midi}))}))});
+export const listeningExercises = {
+  1: [{id:'copy',title:'Copy a short phrase',prompt:'Right hand: thumb on C4, fingers 2 and 3 over D4 and E4. Start on C4. Listen, then find the four notes. Each lasts one beat.',exercise:phrase([60,62,64,60]),check:'The phrase rises C–D–E, then returns to C. Keep the four notes equally spaced.'}],
+  2: [{id:'copy',title:'Hear the direction',prompt:'Right hand on C4, D4 and E4. Start on E4. Listen for whether the next note goes down, up or stays the same, then play the four-note phrase.',exercise:phrase([64,62,60,62]),check:'E–D–C descends by step; the last note steps back up to D. All four notes last one beat.'}],
+  3: [{id:'copy',title:'Copy held notes and silence',prompt:'Use right-hand C4, D4 and E4. Start on C4. There are two bars. Listen for the long note and the final two beats of silence. Clap the attacks before trying the keys.',exercise:phrase([60,64,62,64,60,null],[1,1,2,1,1,2]),check:'Hold D through counts 3–4 in bar 1. In bar 2, release C on count 3, then keep counting 3–4 in silence.'}],
+  4: [{id:'copy',title:'Copy a left-hand answer',prompt:'Left little finger on C3, ring on D3, middle on E3. Start on D3 with finger 4. Listen, then play the four quarter notes with the left hand.',exercise:phrase([50,48,52,48],undefined,'left'),check:'The answer is D3–C3–E3–C3. Check that you stayed one octave below middle C.'}],
+  5: [{id:'ending',title:'Read the opening; find the answer',prompt:'Right hand only, over C4–E4. Read the first bar below. Listen to the two-bar phrase, then work out the second bar without seeing it. Each note lasts one beat.',openingBars:1,exercise:phrase([60,62,64,62,60,64,62,60]),check:'The answer is C–E–D–C. It begins with a skip, then comes down by step. Join it to the written opening without adding a beat.'}],
+  6: [{id:'copy',title:'Copy a phrase with steps and skips',prompt:'Right-hand fingers 1–5 over C4–G4. Start on E4. Listen to two bars, hum the shape if helpful, then find the notes. All are quarter notes; the left hand rests.',exercise:phrase([64,65,67,64,62,65,64,60]),check:'Bar 1 is E–F–G–E; bar 2 is D–F–E–C. Compare the direction and size of each move, then check the even rhythm.'},
+      {id:'ending',title:'Read one bar; find the ending by ear',prompt:'Keep the same right-hand five-note position. Play the written opening below. Listen to the complete two-bar phrase and find its missing second bar. Use Listen to ending to hear only the missing part.',openingBars:1,exercise:phrase([60,64,65,67,65,64,62,60]),check:'The second bar is F–E–D–C, descending by step. Practise the join from the opening’s G to that F, then play both bars.'}],
+  7: [{id:'ending',title:'Hear the phrase after the crossing',prompt:'Right hand starts on C4. The first bar uses fingers 1–2–3–1 for C–D–E–F. Listen to the full phrase, then find its second bar. Every note lasts one beat.',openingBars:1,exercise:phrase([60,62,64,65,67,64,62,60]),check:'The ending is G–E–D–C. From thumb on F, play G with 2, then bring 3 to E as the hand moves left; finish D–C with 2–1.'}],
+  8: [{id:'copy',title:'Hear C major and A minor',prompt:'Use the two right-hand shapes C4–E4–G4 and A3–C4–E4. Hear C4 as a reference, then listen to four bars and name the chord in each. Each chord lasts two beats, followed by two beats of silence. Try the sequence on your keyboard.',anchor:60,exercise:chordPhrase(),check:'The sequence is C major, A minor, A minor, C major. Notice the repeated middle chord and leave the full two beats of silence between attacks.'}],
+  9: [{id:'copy',title:'Find a bass route by ear',prompt:'Left hand only. Start on C3; the other possible notes are A2, F2 and G2. Listen to two bars, with two half notes in each, then try the route. Move the whole hand between notes.',exercise:phrase([48,43,45,41],[2,2,2,2],'left'),check:'C3–G2–A2–F2: down, up, down. Each note lasts two beats. Check the bass-clef octave as well as the note name.'}],
+  10: [{id:'copy',title:'Copy two compact broken chords',prompt:'Right hand only. Prepare the shapes C4–E4–A4 and B3–D4–G4, using 1–3–5. Start on C4. Listen to the order in which the notes sound in two bars; every note lasts one beat.',exercise:phrase([60,64,69,64,59,62,67,62]),check:'Each bar uses lowest–middle–highest–middle. Bar 1 is the Am shape C–E–A–E; bar 2 is G’s B–D–G–D. This example has no left-hand bass.'}],
+  11: [{id:'copy',title:'Copy a rhythm on one key',prompt:'Use only right-hand E4, so you can focus on timing. Listen to two bars. Count 1 & 2 & 3 & 4 &, clap the attacks, then play the same rhythm on E.',exercise:phrase([64,64,64,64,64,64],[1.5,.5,2,1,1,2]),check:'Bar 1: dotted quarter, eighth, half—attacks on 1, 2 &, 3. Bar 2: quarter, quarter, half—attacks on 1, 2, 3. The second attack is earlier in bar 2.'}],
+  12: [{id:'ending',title:'Hear an ending in G major',prompt:'Use the G-major scale from this lesson. Read the first bar G4–A4–B4–C5 with 1–2–3–1. Listen to the whole two-bar phrase and find the second bar. Every note lasts one beat.',openingBars:1,exercise:{...phrase([67,69,71,72,74,78,76,79]),keySignature:'G'},check:'The ending is D5–F♯5–E5–G5, with fingers 2–4–3–5. The signature makes the F sharp even though there is no sharp beside its notehead.'}]
+};
+
+export function lessonAudioEvents(exercise, hands = handsFor(exercise), countIn = false) {
+  const music = exercise.events.map(event => ({beats:event.beats,right:hands.includes('right')?event.right||[]:[],left:hands.includes('left')?event.left||[]:[]}));
+  return [...(countIn ? Array.from({length:4},(_,i)=>({beats:1,countIn:i+1})) : []),...music];
+}
+
+function listeningPractice(id, showFingering, tempo) {
+  const activities=listeningExercises[id] || [];
+  if(!activities.length)return '';
+  return `<section class="lesson-listening"><h3>Listening practice</h3><p>Listen, play your attempt, then reveal the answer to compare. Four clicks count you in before each phrase. Repeat at a slower tempo if needed.</p>${activities.map(activity=>{
+    const hands=handsFor(activity.exercise), anchor=activity.anchor ?? activity.exercise.events.flatMap(e=>hands.flatMap(h=>e[h]||[]))[0].midi;
+    const opening=activity.openingBars ? {...activity.exercise,title:'Written opening',events:measures(activity.exercise).slice(0,activity.openingBars).flatMap(b=>b.map(x=>x.event))} : null;
+    const answer=id===1 ? `<p>${activity.exercise.events.map(e=>noteName(e.right[0].midi)).join(' · ')}</p>` : notation(activity.exercise,showFingering);
+    return `<section class="lesson-ear-card" data-ear-id="${activity.id}"><h4>${esc(activity.title)}</h4><p>${esc(activity.prompt)}</p><button class="text-button dark" data-action="ear-anchor" data-note-anchor="${anchor}">Hear ${esc(noteName(anchor))} as a reference</button>${opening?`<div class="ear-opening"><p class="fine">Written opening · bar 1</p>${notation(opening,showFingering)}</div>`:''}${lessonAudioControls(tempo,`<button class="button small outline" data-action="ear-audio" data-part="whole">▷ Listen to phrase</button>${opening?'<button class="button small outline" data-action="ear-audio" data-part="ending">▷ Listen to ending</button>':''}`)}<button class="button small outline" data-action="ear-answer" aria-expanded="false">Reveal answer</button><div class="ear-answer" hidden>${answer}<p>${esc(activity.check)}</p></div></section>`;
+  }).join('')}</section>`;
 }

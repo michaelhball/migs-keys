@@ -38,3 +38,33 @@ test('key signatures and local natural signs remain in excerpt context',()=>{
   assert.match(section,/key-signature/);assert.match(section,/data-sign="natural"/);
   assert.match(section,/Bar 3/);assert.match(section,/Bar 4/);
 });
+
+test('excerpt audio follows the displayed hands and leaves the original score unchanged',async()=>{
+  const {lessonAudioEvents}=await import('../public/lesson-guide.js');
+  const lesson=lessons.find(l=>l.id===6),before=JSON.stringify(lesson);
+  const ref=scoreReferences(lesson,lessons).find(r=>r.from===1&&r.to===2&&r.hands.length===1);
+  const audio=lessonAudioEvents(ref.exercise,ref.hands);
+  assert.deepEqual(audio.flatMap(e=>e.right.map(n=>n.midi)),[60,62,64,67,65,64,62,60]);
+  assert.ok(audio.every(e=>e.left.length===0));
+  assert.equal(audio.reduce((n,e)=>n+e.beats,0),8);
+  assert.equal(JSON.stringify(lesson),before);
+});
+test('listening tasks use complete bars and keep the answer hidden until requested',async()=>{
+  const {listeningExercises,lessonAudioEvents}=await import('../public/lesson-guide.js');
+  for(const lesson of lessons) {
+    const activities=listeningExercises[lesson.id];assert.ok(activities?.length);
+    for(const a of activities) {
+      assert.equal(a.exercise.events.reduce((sum,e)=>sum+e.beats,0)%4,0);
+      assert.ok(a.exercise.events.every(e=>['right','left'].flatMap(h=>e[h]||[]).every(n=>Number.isInteger(n.midi)&&n.midi>=21&&n.midi<=108)));
+      const audio=lessonAudioEvents(a.exercise,undefined,true);
+      assert.deepEqual(audio.slice(0,4).map(e=>e.countIn),[1,2,3,4]);
+      assert.equal(audio.length,a.exercise.events.length+4);
+    }
+    const html=lessonBody(lesson,lessons,false,77);
+    assert.equal((html.match(/class="ear-answer" hidden/g)||[]).length,activities.length);
+    assert.match(html,/value="77"/);
+    if(activities.some(a=>a.openingBars))assert.match(html,/Listen to ending/);
+  }
+  const g=listeningExercises[12][0].exercise;
+  assert.equal(g.keySignature,'G');assert.ok(g.events.some(e=>e.right.some(n=>n.midi===78)));
+});

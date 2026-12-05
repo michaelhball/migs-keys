@@ -1,5 +1,5 @@
 import { FlashcardReview } from './flashcards.js';
-import { lessonGuide, lessonBody } from './lesson-guide.js';
+import { lessonGuide, lessonBody, scoreReferences, lessonAudioEvents, listeningExercises } from './lesson-guide.js';
 import { PracticeRecorder } from './recording.js';
 import { pianoNavigation, pianoPosition } from './piano-view.js';
 import { SoundEngine } from './sound.js';
@@ -14,6 +14,7 @@ const sound = new SoundEngine();
 let metronome = null, beat = 0;
 let melodyTempo = 60, tempoWrites = Promise.resolve();
 let currentStep = 0, songPassage = 'opening', playingHand = 'both', repeatPassage = false;
+let localAudioTarget, localAudioButton, localAudioOffset=0, localCountIn=0, audioGeneration=0;
 const heldVoices = new Map();
 
 let elapsed = 0, timerStarted = null, practiceTimer = null;
@@ -48,6 +49,28 @@ const melodyPlayer = new MelodyPlayer({
     previewPiano();
     document.querySelectorAll('.score-overlay').forEach(svg=>svg.replaceChildren());
     if (finished && repeatPassage && currentExercise?.timeline) { melodyPlayer.start(currentExercise.events,melodyTempo); if ($('[data-action="melody"]')) $('[data-action="melody"]').textContent='■ Stop'; }
+  }
+});
+const localAudioPlayer = new MelodyPlayer({
+  onNote(event,index,duration) {
+    silenceTones();
+    const status=localAudioTarget?.querySelector('.lesson-audio-status');
+    if(event.countIn) {
+      tone(event.countIn===1?86:79,.07,true);
+      if(status)status.textContent=`Count in: ${event.countIn} of 4`;
+      return;
+    }
+    for(const hand of ['right','left'])for(const note of handNotes(event,hand))tone(note.midi,duration*.85);
+    localAudioTarget?.querySelectorAll('.score-event').forEach(el=>el.classList.toggle('sounding',Number(el.dataset.sequence)===index-localCountIn+localAudioOffset));
+    if(status)status.textContent='Playing';
+  },
+  onStop(finished) {
+    silenceTones();
+    localAudioTarget?.querySelectorAll('.sounding').forEach(el=>el.classList.remove('sounding'));
+    localAudioTarget?.classList.remove('audio-playing');
+    if(localAudioButton)localAudioButton.textContent=localAudioButton.dataset.idleLabel;
+    const status=localAudioTarget?.querySelector('.lesson-audio-status');
+    if(status)status.textContent=finished?(localAudioTarget.matches('.lesson-ear-card')?'Your turn. Play it, then reveal the answer.':'Finished.'):'';
   }
 });
 
@@ -96,7 +119,8 @@ function lessonFingering(id) { return state.settings.lessonFingerings?.[id] ?? i
 function lessonPlayer(item) {
   const view = item.defaultView || 'notes';
   const studies=lessonStudies(item),selected=studies.find(s=>s.exercise===currentExercise)||studies[0];
-  return `<section class="card melody-card" id="lesson-player-start">${studies.length>1?`<div class="lesson-study-picker"><label for="lesson-study">Choose an exercise</label><select id="lesson-study">${studies.map(s=>`<option value="${esc(s.id)}" ${s.id===selected.id?'selected':''}>${esc(s.title)}</option>`).join('')}</select><p class="fine">Each exercise has its own score, keyboard view and instructions. Your selection is saved.</p></div><div id="study-instructions" class="study-instructions">${markdown(selected.instructions)}</div>`:''}${item.id === 2 ? staffGuide() : lessonGuide(item.id)}<div class="song-view-controls" role="group" aria-label="Music display">${[['notes','Piano view'],['notation','Sheet music']].map(([v,label]) => `<button class="button small outline ${view === v ? 'selected' : ''}" data-action="lesson-view" data-view="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}<button class="button small outline" data-action="lesson-fingering" aria-pressed="${lessonFingering(item.id)}" ${view === 'notation' ? '' : 'hidden'}>${lessonFingering(item.id) ? 'Hide' : 'Show'} fingering</button></div><div id="lesson-player">${musicPlayer(currentExercise, melodyTempo, view, state.settings.soundPreset, lessonFingering(item.id))}</div></section>`;
+  const picker=studies.length>1?`<div class="lesson-study-picker"><h2>Exercises in this lesson</h2><div id="lesson-study" class="lesson-exercises" role="group" aria-label="Choose an exercise" data-study="${esc(selected.id)}">${studies.map(s=>`<button class="button outline ${s.id===selected.id?'selected':''}" data-action="lesson-study" data-study="${esc(s.id)}" aria-pressed="${s.id===selected.id}">${esc(s.title)}</button>`).join('')}</div><p class="fine">Each button opens a separate piece. A is the original exercise. Your selection is saved.</p></div>`:'';
+  return `<section class="card melody-card" id="lesson-player-start">${picker}${item.id === 2 ? staffGuide() : lessonGuide(item.id)}${studies.length>1?`<div id="study-instructions" class="study-instructions">${markdown(selected.instructions)}</div>`:''}<div class="song-view-controls" role="group" aria-label="Music display">${[['notes','Piano view'],['notation','Sheet music']].map(([v,label]) => `<button class="button small outline ${view === v ? 'selected' : ''}" data-action="lesson-view" data-view="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}<button class="button small outline" data-action="lesson-fingering" aria-pressed="${lessonFingering(item.id)}" ${view === 'notation' ? '' : 'hidden'}>${lessonFingering(item.id) ? 'Hide' : 'Show'} fingering</button></div><div id="lesson-player">${musicPlayer(currentExercise, melodyTempo, view, state.settings.soundPreset, lessonFingering(item.id))}</div></section>`;
 }
 function staffGuide() {
   const exercise = { title: 'Middle C, D, and E on the treble staff', events: [{beats:1,right:[{midi:60,finger:1}]},{beats:1,right:[{midi:62,finger:2}]},{beats:1,right:[{midi:64,finger:3}]},{beats:1,right:[{midi:60,finger:1}]}] };
@@ -117,7 +141,7 @@ async function showLesson(id, today) {
   main.innerHTML = `${intro(today ? new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase() : `LESSON ${item.id}`, item.title, item.description)}
     <section class="lesson-hero"><div class="hero-copy"><div class="hero-tags">${badge(`Lesson ${item.id} / ${course.lessons.length}`)}${badge(item.id <= 6 ? 'Foundations' : 'Melody and accompaniment')}${badge(`${item.duration || 20} minutes`)}</div><div class="hero-actions"><a class="button light" href="#lesson-player-start" data-action="begin">Begin practice <span>↓</span></a><button class="text-button" data-action="log" data-id="${item.id}">Log a session ↗</button></div></div><div class="hero-visual"><span class="eyebrow">${item.id === 4 ? 'LEFT HAND · C3, D3, E3' : item.id >= 6 ? 'REFERENCE KEYS · C4 TO B4' : 'RIGHT HAND · C4, D4, E4'}</span>${keyboard(item.id === 4 ? 3 : 4)}<span class="keyboard-caption">Tap a key to hear a reference tone</span></div></section>
     <div class="lesson-layout"><div class="lesson-column">${lessonPlayer(item)}
-    <article class="card lesson-body" id="lesson-steps">${lessonBody(item, course.lessons, lessonFingering(item.id))}</article>
+    <article class="card lesson-body" id="lesson-steps">${lessonBody(item, course.lessons, lessonFingering(item.id), melodyTempo)}</article>
     </div>
     <aside class="lesson-aside">${toolsCard()}${checkpoints(item)}${flashcardLessonCard(item)}${lessonNavigation(item)}<section class="card checkin-card"><h2>Record your session</h2><p>Record what improved, where you hesitated, and what you want to practise next.</p><button class="button outline full" data-action="log" data-id="${item.id}">Write a practice note</button>${!isActive ? `<button class="text-button dark" data-action="set-active" data-id="${item.id}">Make this my current lesson</button>` : ''}</section></aside></div>`;
   updateTimer(); installPianoNavigation();
@@ -176,8 +200,10 @@ function renderSongView() {
   if ($('#song-loop')) $('#song-loop').checked = repeatPassage;
 }
 function stopSounds() {
+  audioGeneration++;
   clearInterval(metronome); metronome = null; beat = 0;
   melodyPlayer.stop();
+  localAudioPlayer.stop();
   recorder?.stopReplay();
   document.querySelectorAll('.sounding, .beat-active').forEach(x => x.classList.remove('sounding', 'beat-active'));
   if ($('#metro-button')) $('#metro-button').textContent = 'Start';
@@ -274,12 +300,42 @@ async function playMelody() {
   melodyPlayer.start(currentExercise.events, melodyTempo, currentStep);
   const button = $('[data-action="melody"]'); button.textContent = '■ Stop';
 }
+async function playLessonAudio(button) {
+  if(localAudioPlayer.playing&&localAudioButton===button){stopSounds();return;}
+  stopSounds();
+  const generation=audioGeneration, version=routeVersion;
+  let exercise,hands,offset=0,countIn=false;
+  const target=button.closest('.lesson-score-reference, .lesson-ear-card');
+  if(button.dataset.action==='lesson-audio') {
+    const ref=scoreReferences(currentLesson,course.lessons)[Number(target.dataset.referenceIndex)];
+    exercise=ref.exercise;hands=ref.hands;
+  } else {
+    const activity=listeningExercises[currentLesson.id].find(a=>a.id===target.dataset.earId);
+    exercise=activity.exercise;countIn=true;
+    if(button.dataset.part==='ending') {
+      let beats=0;
+      while(beats<activity.openingBars*4){beats+=exercise.events[offset].beats;offset++;}
+      exercise={...exercise,events:exercise.events.slice(offset)};
+    }
+  }
+  button.disabled=true;
+  try {
+    await audioReady();
+    if(generation!==audioGeneration||version!==routeVersion)return;
+    localAudioTarget=target;localAudioButton=button;localAudioOffset=offset;localCountIn=countIn?4:0;
+    button.dataset.idleLabel ||= button.textContent;
+    localAudioPlayer.start(lessonAudioEvents(exercise,hands,countIn),melodyTempo);
+    target.classList.add('audio-playing');button.textContent='■ Stop';
+  } finally {button.disabled=false;}
+}
 function changeMelodyTempo(input, reset=false) {
   const songId = currentSong?.id;
   const tempo = reset ? referenceTempo(currentSong) : Math.min(180, Math.max(30, Math.round(Number(input.value) || 60)));
   input.value = tempo;
   melodyTempo = tempo;
   melodyPlayer.setTempo(tempo);
+  localAudioPlayer.setTempo(tempo);
+  document.querySelectorAll('#melody-tempo,.lesson-audio-tempo').forEach(el=>{el.value=tempo;});
   let setting;
   if (songId) {
     state.settings.songTempos ??= {};
@@ -364,14 +420,17 @@ async function selectLessonStudy(studyId) {
   const study=lessonStudies(currentLesson).find(s=>s.id===studyId);
   if (!study) return;
   stopSounds();currentStep=0;currentExercise=study.exercise;
-  const select=$('#lesson-study');
-  if(select){select.value=study.id;select.disabled=true;}
+  const picker=$('#lesson-study');
+  if(picker) {
+    picker.dataset.study=study.id;
+    picker.querySelectorAll('button').forEach(button=>{const selected=button.dataset.study===study.id;button.disabled=true;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));});
+  }
   const view=$('[data-action="lesson-view"][aria-pressed="true"]')?.dataset.view || 'notation';
   if($('#study-instructions'))$('#study-instructions').innerHTML=markdown(study.instructions);
   $('#lesson-player').innerHTML=musicPlayer(currentExercise,melodyTempo,view,state.settings.soundPreset,lessonFingering(lessonId));installPianoNavigation();
   try {const result=await api('settings','PUT',{lessonStudy:{lessonId,studyId:study.id}});state.settings.lessonStudies=result.settings.lessonStudies;}
   catch(error) {toast('Exercise changed, but the selection could not be saved: '+error.message,true);}
-  finally {if(select&&version===routeVersion)select.disabled=false;}
+  finally {if(picker&&version===routeVersion)picker.querySelectorAll('button').forEach(button=>{button.disabled=false;});}
 }
 
 document.addEventListener('click', async event => {
@@ -391,6 +450,17 @@ document.addEventListener('click', async event => {
       await selectLessonStudy(button.dataset.study);
       if(version===routeVersion)($('#lesson-study') || $('#lesson-player')).scrollIntoView({behavior:'smooth',block:'start'});
     }
+    else if (action === 'lesson-study') await selectLessonStudy(button.dataset.study);
+    else if (action === 'lesson-audio' || action === 'ear-audio') await playLessonAudio(button);
+    else if (action === 'ear-anchor') {
+      stopSounds();const generation=audioGeneration;await audioReady();
+      if(generation===audioGeneration)tone(Number(button.dataset.noteAnchor),1);
+    }
+    else if (action === 'ear-answer') {
+      const answer=button.closest('.lesson-ear-card').querySelector('.ear-answer');
+      answer.hidden=!answer.hidden;button.setAttribute('aria-expanded',String(!answer.hidden));
+      button.textContent=answer.hidden?'Reveal answer':'Hide answer';
+    }
     else if (action === 'lesson-view') {
       stopSounds();
       $('#lesson-player').innerHTML = musicPlayer(currentExercise, melodyTempo, button.dataset.view, state.settings.soundPreset, lessonFingering(currentLesson.id)); installPianoNavigation();
@@ -404,7 +474,7 @@ document.addEventListener('click', async event => {
       state.settings.lessonFingerings = result.settings.lessonFingerings;
       button.setAttribute('aria-pressed', String(show)); button.textContent = `${show ? 'Hide' : 'Show'} fingering`;
       $('#lesson-player').innerHTML = musicPlayer(currentExercise, melodyTempo, 'notation', state.settings.soundPreset, show);
-      $('#lesson-steps').innerHTML = lessonBody(currentLesson, course.lessons, show);
+      $('#lesson-steps').innerHTML = lessonBody(currentLesson, course.lessons, show, melodyTempo);
     }
     else if (action === 'song-fingering') {
       stopSounds(); button.disabled=true;
@@ -444,8 +514,8 @@ document.addEventListener('click', async event => {
   } catch (error) { button.disabled = false; toast(error.message, true); }
 });
 document.addEventListener('change', async event => {
-  if (event.target.id==='lesson-study') {
-    await selectLessonStudy(event.target.value);
+  if(event.target.matches('.lesson-audio-tempo')) {
+    try {await changeMelodyTempo(event.target);}catch(error){toast(error.message,true);}
   }
   if (event.target.id==='piano-bar') { stopSounds(); currentStep=currentExercise.events.findIndex(e=>e.bar===Number(event.target.value)); previewPiano(); }
   if (event.target.id === 'sound-preset') {

@@ -37,13 +37,13 @@ try {
     await send('Page.navigate',{url:base+'/#lesson/'+lesson.id});
     await poll(()=>evaluate('document.querySelector("h1")?.textContent==='+JSON.stringify(lesson.title)+'&&!!document.querySelector("#lesson-study")'),'lesson '+lesson.id);
     const studies=[{id:'main',exercise:lesson.exercise},...lesson.studies];
-    assert.equal(await evaluate('document.querySelector("#lesson-study").options.length'),studies.length);
+    assert.equal(await evaluate('document.querySelectorAll("#lesson-study button").length'),studies.length);
     assert.ok(await evaluate('document.querySelectorAll("#lesson-steps .lesson-score-reference").length')>0);
     if(lesson.id===6) {
       await evaluate(`document.querySelector('[data-score-reference="steps-skips"][data-bars="3-4"]').scrollIntoView({behavior:'instant',block:'center'})`);
       await writeFile(path.join(temp,'lesson-6-reference.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
       await evaluate(`document.querySelector('[data-score-reference="steps-skips"] [data-action="lesson-reference"]').click()`);
-      await poll(()=>evaluate('document.querySelector("#lesson-study").value==="steps-skips"&&!document.querySelector("#lesson-study").disabled'),'reference opens B');
+      await poll(()=>evaluate('document.querySelector("#lesson-study").dataset.study==="steps-skips"&&!document.querySelector("#lesson-study button:disabled")'),'reference opens B');
       assert.match(await evaluate('document.querySelector("#lesson-player").textContent'),/Steps and skips/);
       await evaluate('document.querySelector("[data-action=lesson-fingering]").click()');
       await poll(()=>evaluate('!document.querySelector("#lesson-steps .score-fingering")'),'reference fingering hidden');
@@ -54,10 +54,39 @@ try {
       assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'),'no horizontal page overflow');
       await writeFile(path.join(temp,'lesson-6-reference-mobile.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
       await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
+      await evaluate(`(async()=>{const {SoundEngine}=await import('/sound.js');const start=SoundEngine.prototype.start;window.__tones=[];SoundEngine.prototype.start=function(midi,options={}){window.__tones.push({midi,...options});return start.call(this,midi,options);};})()`);
+      await evaluate(`{const input=document.querySelector('.lesson-audio-tempo');input.value=180;input.dispatchEvent(new Event('change',{bubbles:true}));}`);
+      await poll(async()=>(await (await fetch(base+'/api/state')).json()).settings.melodyTempo===180,'local tempo saved');
+      const local='[data-score-reference="main"][data-bars="1-2"][data-hands="right"]';
+      await evaluate(`document.querySelector('${local} [data-action="lesson-audio"]').click()`);
+      await poll(()=>evaluate('!!document.querySelector(".lesson-score-reference.audio-playing .score-event.sounding")'),'excerpt playback');
+      await poll(()=>evaluate('!document.querySelector(".audio-playing")'),'excerpt finished');
+      assert.deepEqual(await evaluate('window.__tones.map(n=>n.midi)'),[60,62,64,67,65,64,62,60],'only displayed right-hand notes sound');
+      assert.equal(await evaluate('document.querySelector("#lesson-study").dataset.study'),'steps-skips','mini-player must not replace the main exercise');
+      assert.equal((await (await fetch(base+'/api/state')).json()).settings.lessonStudies[6],'steps-skips');
+      await evaluate(`document.querySelector('#lesson-study [data-study="main"]').click()`);
+      await poll(()=>evaluate('!document.querySelector("#lesson-study button:disabled")'),'restore exercise A');
+      assert.equal(await evaluate('document.querySelectorAll("#lesson-player .notation-display").length'),4,'all eight bars restored');
+      await evaluate(`window.__tones=[];document.querySelector('[data-ear-id="ending"] [data-part="ending"]').click()`);
+      await poll(()=>evaluate('!!document.querySelector(".lesson-ear-card.audio-playing")'),'ear count-in');
+      assert.equal(await evaluate('document.querySelector("[data-ear-id=ending] .ear-answer").hidden'),true);
+      await poll(()=>evaluate('!document.querySelector(".audio-playing")'),'ear phrase finished');
+      assert.equal(await evaluate('window.__tones.filter(n=>n.quiet).length'),4);
+      assert.deepEqual(await evaluate('window.__tones.filter(n=>!n.quiet).map(n=>n.midi)'),[65,64,62,60],'ending playback excludes the written opening');
+      await evaluate(`document.querySelector('[data-ear-id="ending"] [data-action="ear-answer"]').click()`);
+      assert.equal(await evaluate('document.querySelector("[data-ear-id=ending] .ear-answer").hidden'),false);
+      await evaluate(`document.querySelector('[data-ear-id="ending"]').scrollIntoView({behavior:'instant',block:'center'})`);
+      await writeFile(path.join(temp,'lesson-6-listening.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+      await evaluate(`document.querySelector('${local} [data-action="lesson-audio"]').click()`);
+      await poll(()=>evaluate('!!document.querySelector(".audio-playing")'),'start local again');
+      await evaluate('document.querySelector("[data-action=melody]").click()');
+      await poll(()=>evaluate('!!document.querySelector("#lesson-player .score-event.sounding")&&!document.querySelector(".audio-playing")'),'main playback stops excerpt');
+      await evaluate('document.querySelector("[data-action=melody]").click()');
+      console.log('Mini-player notes, count-in, hidden answers, independent selection and return to eight bars passed');
     }
     for(const study of studies) {
-      await evaluate(`{const s=document.querySelector('#lesson-study');s.value=${JSON.stringify(study.id)};s.dispatchEvent(new Event('change',{bubbles:true}));}`);
-      await poll(()=>evaluate('!document.querySelector("#lesson-study").disabled'),'save exercise');
+      await evaluate(`document.querySelector('#lesson-study [data-study="${study.id}"]').click()`);
+      await poll(()=>evaluate('!document.querySelector("#lesson-study button:disabled")'),'save exercise');
       assert.ok(await evaluate('document.querySelector("#study-instructions").textContent.length')>150);
       await evaluate('document.querySelector("[data-action=lesson-view][data-view=notation]").click()');
       assert.ok(await evaluate('document.querySelectorAll("#lesson-player .notation-display").length')>0);
@@ -72,7 +101,7 @@ try {
     await evaluate('document.querySelector("#lesson-player").scrollIntoView({behavior:"instant",block:"start"})');
     await writeFile(path.join(temp,'lesson-'+lesson.id+'.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
     await evaluate('window.__oldLessonDocument=true');await send('Page.reload');
-    await poll(()=>evaluate('!window.__oldLessonDocument&&document.querySelector("#lesson-study")?.value==='+JSON.stringify(studies.at(-1).id)),'saved selection after reload');
+    await poll(()=>evaluate('!window.__oldLessonDocument&&document.querySelector("#lesson-study")?.dataset.study==='+JSON.stringify(studies.at(-1).id)),'saved selection after reload');
     await evaluate('document.querySelector("[data-action=melody]").click()');
     await poll(()=>evaluate('!!document.querySelector("#lesson-player .score-event.sounding")'),'playback');
     await evaluate('document.querySelector("[data-action=melody]").click()');

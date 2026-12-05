@@ -57,7 +57,7 @@ For reference, [Musictheory.net: introduction to chords](https://www.musictheory
 
 ## More music in this lesson
 
-A is the original eight-bar piece. The **Exercise** selector also contains three separate scores. Use the instructions beside each score while practising.
+A is the original eight-bar piece. The B, C and D buttons open three separate scores. Use the instructions beside each score while practising.
 
 ### B · Steps and skips
 
@@ -95,4 +95,4 @@ Practise the transition from the final C of bar 4 to the G beginning bar 5. Both
 
 For about 30–40 minutes, spend 5 minutes reading B, 10 on A, 5–10 on C, and 10 on D. For a shorter session, choose B plus either A or C; continue with D next time.
 
-For your final check, read four consecutive bars without the audio demonstration. Then listen and compare. Record a specific bar and cause of error; “bar 4: released the half note on 4” is more useful than “rhythm needs work”.
+For your final check, choose a four-bar excerpt and play it before using its **Listen to these bars** button. Then press Listen and compare the notes and rhythm with your attempt. Record a specific bar and cause of error; “bar 4: released the half note on 4” is more useful than “rhythm needs work”.

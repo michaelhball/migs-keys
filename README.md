@@ -54,6 +54,8 @@ Anki packages remain available through the reviewer's help section and existing 
 
 From Lesson 7, score finger numbers are hidden by default. **Show fingering** toggles them, with a per-lesson preference saved to disk. Piano view keeps its finger guidance. Lesson clefs and quarter rests use LilyPond vector glyphs anchored to staff coordinates, avoiding font-dependent positioning and missing symbols.
 
+Lessons repeat the relevant score beside each practice instruction. Each excerpt is a mini-player with Listen/Stop, a moving score dot and tempo control; it plays only the displayed bars and hands without replacing the main exercise. Visible A–D (or A–E) buttons switch the main exercise. Listening practice in Lessons 1–12 provides original phrases to copy, or a written opening with an ending to find by ear. Reference pitches, four-click count-ins, and hidden answer scores support self-comparison; the app does not automatically assess these performances.
+
 The **Hymns** category contains complete 16-bar beginner arrangements of **Amazing Grace** (3/4) and **Simple Gifts**, the tune behind **Lord of the Dance** (4/4). Both include a pickup, a single-note bass part, aligned public-domain lyrics, short practice passages, synchronized score dots, and PDF/MIDI downloads. Printed scores hide finger numbers by default; Show fingering is available where the score contains suggestions, with the preference saved per song. Piano view retains finger guidance. Amazing Grace has six original lyric stanzas in the Words panel and its first stanza engraved in the score. The Simple Gifts study is not the complete Sydney Carter adaptation: the requested Lord of the Dance chorus remains pending a supplied score. Song pages identify sources and arrangement scope.
 
 ## Backup and restore
@@ -65,6 +67,8 @@ The app works offline after starting the local server. Optional external teachin
 ## Continue the course
 
 Start by reading `content/learner-guide.md`, `content/course.json`, and `data/progress.json`. Use the learner's check-in to revise or add lessons. Add a Markdown file and reference it from a lesson's `file` field, set its status to `ready`, and add its checkpoints. Refresh the browser to load content edits. The roadmap contains 24 lessons; Lessons 1–12 have complete walkthroughs; Lessons 13–24 are planned.
+
+Place a standalone marker such as `<!-- score: main bars=3-4 hands=both -->` directly after an instruction that needs that music. Use a study ID instead of `main` for B/C/D, `hands=right` or `hands=left` for one staff, and optional `lesson=6` to reference an earlier lesson. Excerpts keep complete bars, original numbering, clefs and key signatures, and use the exact exercise data. Keep listening tasks in `listeningExercises` in `public/lesson-guide.js`, with complete bars and only previously introduced pitches, rhythms and hand movements. Add these local mini-players and listening activities to future lessons too.
 
 The app does not send notes to an assistant automatically. **Copy check-in** prepares a summary to paste into the ongoing conversation. An assistant working in this project can also read the journal file directly when asked to continue.
 

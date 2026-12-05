@@ -1,6 +1,6 @@
 ## Your goal
 
-Read a key signature, play F-sharps without a sharp printed beside every note, and move a melody from C to G. We will use the F♯ you encountered in **Lord of the Dance** as a practical example. There are five separate exercises in the selector; spread them across sessions if needed.
+Read a key signature, play F-sharps without a sharp printed beside every note, and move a melody from C to G. We will use the F♯ you encountered in **Lord of the Dance** as a practical example. There are five separate exercises available above the main player; spread them across sessions if needed.
 
 ## Where the sharp is written matters
 
@@ -86,7 +86,7 @@ This differs from changing the key signature itself. We have changed a local not
 
 ## Session route and checks
 
-Use 5–10 minutes to compare A and B, 5–10 for the G scale, 10 for D and its song connection, and 5 for E. You can split the lesson: A–C in one session, D–E in another. The exercise selector remembers where you stopped.
+Use 5–10 minutes to compare A and B, 5–10 for the G scale, 10 for D and its song connection, and 5 for E. You can split the lesson: A–C in one session, D–E in another. Your selected exercise is saved.
 
 Before checking the keyboard view, answer these aloud: Which letter does the signature alter? Does it affect F4 as well as F5? What happens to F after the natural and after the next bar line? Then play one example of each answer.
 
