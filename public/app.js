@@ -4,7 +4,7 @@ import { pianoNavigation, pianoPosition } from './piano-view.js';
 import { SoundEngine } from './sound.js';
 import { markdown, escapeHtml as esc } from './markdown.js';
 import { MelodyPlayer } from './playback.js';
-import { musicPlayer, handNotes, notation } from './music.js';
+import { musicPlayer, handNotes, notation, lessonStudies } from './music.js';
 import { performancePlayer, selectPassage, lyricIndexAt, referenceTempo, songTempo, tempoReference } from './performance.js';
 
 const $ = selector => document.querySelector(selector);
@@ -94,7 +94,8 @@ function lessonNavigation(item) {
 function lessonFingering(id) { return state.settings.lessonFingerings?.[id] ?? id <= 6; }
 function lessonPlayer(item) {
   const view = item.defaultView || 'notes';
-  return `<section class="card melody-card" id="lesson-player-start">${item.id === 2 ? staffGuide() : lessonGuide(item.id)}<div class="song-view-controls" role="group" aria-label="Music display">${[['notes','Piano view'],['notation','Sheet music']].map(([v,label]) => `<button class="button small outline ${view === v ? 'selected' : ''}" data-action="lesson-view" data-view="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}<button class="button small outline" data-action="lesson-fingering" aria-pressed="${lessonFingering(item.id)}" ${view === 'notation' ? '' : 'hidden'}>${lessonFingering(item.id) ? 'Hide' : 'Show'} fingering</button></div><div id="lesson-player">${musicPlayer(item.exercise, melodyTempo, view, state.settings.soundPreset, lessonFingering(item.id))}</div></section>`;
+  const studies=lessonStudies(item),selected=studies.find(s=>s.exercise===currentExercise)||studies[0];
+  return `<section class="card melody-card" id="lesson-player-start">${item.id === 2 ? staffGuide() : lessonGuide(item.id)}${studies.length>1?`<div class="lesson-study-picker"><label for="lesson-study">Exercise</label><select id="lesson-study">${studies.map(s=>`<option value="${esc(s.id)}" ${s.id===selected.id?'selected':''}>${esc(s.title)}</option>`).join('')}</select><p class="fine">Each exercise has its own score, keyboard view and instructions. Your selection is saved.</p></div><div id="study-instructions" class="study-instructions">${markdown(selected.instructions)}</div>`:''}<div class="song-view-controls" role="group" aria-label="Music display">${[['notes','Piano view'],['notation','Sheet music']].map(([v,label]) => `<button class="button small outline ${view === v ? 'selected' : ''}" data-action="lesson-view" data-view="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}<button class="button small outline" data-action="lesson-fingering" aria-pressed="${lessonFingering(item.id)}" ${view === 'notation' ? '' : 'hidden'}>${lessonFingering(item.id) ? 'Hide' : 'Show'} fingering</button></div><div id="lesson-player">${musicPlayer(currentExercise, melodyTempo, view, state.settings.soundPreset, lessonFingering(item.id))}</div></section>`;
 }
 function staffGuide() {
   const exercise = { title: 'Middle C, D, and E on the treble staff', events: [{beats:1,right:[{midi:60,finger:1}]},{beats:1,right:[{midi:62,finger:2}]},{beats:1,right:[{midi:64,finger:3}]},{beats:1,right:[{midi:60,finger:1}]}] };
@@ -111,7 +112,7 @@ async function showLesson(id, today) {
     return;
   }
   const isActive = state.activeLesson === item.id;
-  currentExercise = item.exercise;
+  currentExercise = (lessonStudies(item).find(s=>s.id===state.settings.lessonStudies?.[item.id]) || lessonStudies(item)[0]).exercise;
   main.innerHTML = `${intro(today ? new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase() : `LESSON ${item.id}`, item.title, item.description)}
     <section class="lesson-hero"><div class="hero-copy"><div class="hero-tags">${badge(`Lesson ${item.id} / ${course.lessons.length}`)}${badge(item.id <= 6 ? 'Foundations' : 'Melody and accompaniment')}${badge(`${item.duration || 20} minutes`)}</div><div class="hero-actions"><a class="button light" href="#lesson-player-start" data-action="begin">Begin practice <span>↓</span></a><button class="text-button" data-action="log" data-id="${item.id}">Log a session ↗</button></div></div><div class="hero-visual"><span class="eyebrow">${item.id === 4 ? 'LEFT HAND · C3, D3, E3' : item.id >= 6 ? 'REFERENCE KEYS · C4 TO B4' : 'RIGHT HAND · C4, D4, E4'}</span>${keyboard(item.id === 4 ? 3 : 4)}<span class="keyboard-caption">Tap a key to hear a reference tone</span></div></section>
     <div class="lesson-layout"><div class="lesson-column">${lessonPlayer(item)}
@@ -423,6 +424,19 @@ document.addEventListener('click', async event => {
   } catch (error) { button.disabled = false; toast(error.message, true); }
 });
 document.addEventListener('change', async event => {
+  if (event.target.id==='lesson-study') {
+    const select=event.target, lessonId=currentLesson.id, version=routeVersion;
+    const study=lessonStudies(currentLesson).find(s=>s.id===select.value);
+    if (!study) return;
+    stopSounds();currentStep=0;currentExercise=study.exercise;
+    const view=$('[data-action="lesson-view"][aria-pressed="true"]')?.dataset.view || 'notation';
+    $('#study-instructions').innerHTML=markdown(study.instructions);
+    $('#lesson-player').innerHTML=musicPlayer(currentExercise,melodyTempo,view,state.settings.soundPreset,lessonFingering(lessonId));installPianoNavigation();
+    select.disabled=true;
+    try {const result=await api('settings','PUT',{lessonStudy:{lessonId,studyId:study.id}});state.settings.lessonStudies=result.settings.lessonStudies;}
+    catch(error) {toast('Exercise changed, but the selection could not be saved: '+error.message,true);}
+    finally {if(version===routeVersion)select.disabled=false;}
+  }
   if (event.target.id==='piano-bar') { stopSounds(); currentStep=currentExercise.events.findIndex(e=>e.bar===Number(event.target.value)); previewPiano(); }
   if (event.target.id === 'sound-preset') {
     const select=event.target, previous=state.settings.soundPreset || 'piano';

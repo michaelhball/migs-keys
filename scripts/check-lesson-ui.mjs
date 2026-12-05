@@ -1,0 +1,70 @@
+// Headless Chrome verification against an isolated server and throwaway progress.
+// Node 22+ and Chrome are required. Screenshots go to a temporary directory.
+import {spawn} from 'node:child_process';
+import {mkdtemp,readFile,writeFile,rm,cp,mkdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const temp=await mkdtemp(path.join(tmpdir(),'migs-lesson-ui-'));
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const chromePath=process.env.MIGS_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+let server,chrome,ws;
+async function poll(fn,label) { for(let i=0;i<100;i++){try{const value=await fn();if(value)return value;}catch{}await delay(100);}throw Error('Timed out: '+label); }
+try {
+  if (process.env.MIGS_QA_SONGS) {
+    await mkdir(path.join(temp,'data'),{recursive:true});
+    await cp(process.env.MIGS_QA_SONGS,path.join(temp,'data/songs'),{recursive:true});
+  }
+  let serverOutput='';
+  server=spawn(process.execPath,['server.mjs'],{cwd:root,env:{...process.env,PORT:'0',MIGS_DATA_DIR:path.join(temp,'data')},stdio:['ignore','pipe','pipe']});
+  server.stdout.on('data',chunk=>serverOutput+=chunk);
+  const base=await poll(()=>serverOutput.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0],'local server');
+  await fetch(base+'/api/settings',{method:'PUT',headers:{'Content-Type':'application/json','X-Migs-Local':'1'},body:JSON.stringify({melodyTempo:37})});
+  chrome=spawn(chromePath,['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--mute-audio','--autoplay-policy=no-user-gesture-required','--remote-debugging-port=0',`--user-data-dir=${path.join(temp,'chrome')}`,'about:blank'],{stdio:'ignore'});
+  const port=await poll(async()=>Number((await readFile(path.join(temp,'chrome/DevToolsActivePort'),'utf8')).split('\n')[0]),'Chrome');
+  const targets=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
+  let serial=0;const pending=new Map();
+  ws.onmessage=({data})=>{const message=JSON.parse(data);const request=pending.get(message.id);if(request){pending.delete(message.id);clearTimeout(request.timer);message.error?request.reject(Error(JSON.stringify(message.error))):request.resolve(message.result);}};
+  const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++serial;const timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method));},10000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));});
+  const evaluate=async expression=>{const result=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(result.exceptionDetails)throw Error(JSON.stringify(result.exceptionDetails));return result.result.value;};
+  await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
+  const course=await (await fetch(base+'/api/course')).json();
+  for(const lesson of course.lessons.filter(l=>l.id>=5&&l.id<=12)) {
+    await send('Page.navigate',{url:base+'/#lesson/'+lesson.id});
+    await poll(()=>evaluate('document.querySelector("h1")?.textContent==='+JSON.stringify(lesson.title)+'&&!!document.querySelector("#lesson-study")'),'lesson '+lesson.id);
+    const studies=[{id:'main',exercise:lesson.exercise},...lesson.studies];
+    assert.equal(await evaluate('document.querySelector("#lesson-study").options.length'),studies.length);
+    for(const study of studies) {
+      await evaluate(`{const s=document.querySelector('#lesson-study');s.value=${JSON.stringify(study.id)};s.dispatchEvent(new Event('change',{bubbles:true}));}`);
+      await poll(()=>evaluate('!document.querySelector("#lesson-study").disabled'),'save exercise');
+      assert.ok(await evaluate('document.querySelector("#study-instructions").textContent.length')>150);
+      await evaluate('document.querySelector("[data-action=lesson-view][data-view=notation]").click()');
+      assert.ok(await evaluate('document.querySelectorAll("#lesson-player .notation-display").length')>0);
+      assert.equal(await evaluate('document.querySelectorAll("#lesson-player .key-signature").length')>0,study.exercise.keySignature==='G');
+      assert.equal(await evaluate('document.querySelectorAll("#lesson-player .score-fingering").length')>0,lesson.id<=6);
+      await evaluate('document.querySelector("[data-action=lesson-view][data-view=notes]").click()');
+      assert.equal(await evaluate('document.querySelector("#piano-position").max'),String(study.exercise.events.length-1));
+      const notes=study.exercise.events.map(e=>({right:e.right||[],left:e.left||[]}));
+      assert.equal(await evaluate(`(()=>{const events=${JSON.stringify(notes)};const s=document.querySelector('#piano-position');for(let i=0;i<events.length;i++){s.value=i;s.dispatchEvent(new Event('input',{bubbles:true}));for(const hand of ['right','left'])for(const note of events[i][hand]){const k=document.querySelector('[data-hand="'+hand+'"] [data-note="'+note.midi+'"]');if(!k?.classList.contains('sounding')||k.querySelector('.key-finger').textContent!==String(note.finger))return 'mismatch '+i;}}return 'ok'})()`),'ok');
+      await evaluate('document.querySelector("[data-action=lesson-view][data-view=notation]").click()');
+    }
+    await evaluate('document.querySelector("#lesson-player").scrollIntoView({behavior:"instant",block:"start"})');
+    await writeFile(path.join(temp,'lesson-'+lesson.id+'.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    await evaluate('window.__oldLessonDocument=true');await send('Page.reload');
+    await poll(()=>evaluate('!window.__oldLessonDocument&&document.querySelector("#lesson-study")?.value==='+JSON.stringify(studies.at(-1).id)),'saved selection after reload');
+    await evaluate('document.querySelector("[data-action=melody]").click()');
+    await poll(()=>evaluate('!!document.querySelector("#lesson-player .score-event.sounding")'),'playback');
+    await evaluate('document.querySelector("[data-action=melody]").click()');
+    console.log('Lesson '+lesson.id+': '+studies.length+' exercises, notes, fingerings, playback and persistence passed');
+  }
+  console.log('Screenshots: '+temp);
+} finally {
+  ws?.close(); chrome?.kill('SIGTERM'); server?.kill('SIGTERM');
+  await delay(400);
+  await rm(path.join(temp,'chrome'),{recursive:true,force:true,maxRetries:3});
+  await rm(path.join(temp,'data'),{recursive:true,force:true,maxRetries:3});
+}

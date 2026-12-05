@@ -191,6 +191,13 @@ for keyname,ly in [('C','c'),('G','g'),('D','d'),('A','a'),('E','e'),('B','b'),(
     key='keysig-'+ly;diagram(key,'\\key '+ly+' \\major s1')
     fact('visual-'+key,20,'Which <b>major</b> key has this key signature?'+img(key),keyname+' major.',f'Picture or draw the key signature of {keyname} major.',img(key),'keys','24',extra='The same signature can also belong to its relative minor; the prompt specifies major.')
 
+# Key-signature questions taught explicitly in Lesson 12.
+diagram('g-signature-fs', "\\key g \\major fis'4 fis''4")
+fact('key-signature-scope',12,'In a key signature, does a sharp apply only to the octave where it is printed?','No. It applies to that letter name in every octave, until the signature changes or a local accidental overrides it.',topic='keys',ref='24')
+fact('key-signature-f-line',12,'Why does a key-signature sharp on the top treble line identify F?','The top treble line is F5. Its position identifies F; the signature applies to every F, including F4.',topic='keys',ref='24')
+fact('g-signature-f-octaves',12,'Name both notes, including their octaves.'+img('g-signature-fs'),'F♯4 and F♯5. The key signature sharpens F in both octaves.',topic='keys',ref='24')
+fact('g-natural-reset',12,'In G major, F4 has a natural sign. What happens to F4 in the next bar, with no new accidental or tie?','It is F♯4 again: the local natural has ended, and the key signature still applies.',topic='accidentals',ref='20')
+
 # Reviewed release map: lessons 7–12 now have written exercises. Keep everything
 # else prepared, but do not assign an untaught concept to an available lesson.
 reviewed={
@@ -199,7 +206,7 @@ reviewed={
  9: 'triad-spelling-f triad-spelling-g treble-d5 bass-f2 bass-g2 bass-a2',
  10:'triad-bass-root-position triad-bass-first-inversion triad-bass-second-inversion root-not-bass voice-leading voicing-inversion',
  11:'phrase beam-flags eighth-note-shape quarter-eighth-ratio dot-value dotted-quarter-shape eighth-count-44',
- 12:'generic-interval-count interval-perfect-5 transpose'
+ 12:'key-signature-scope key-signature-f-line g-signature-f-octaves g-natural-reset generic-interval-count interval-perfect-5 transpose sharp flat-sign natural-sign accidental-bar key-signature-c key-signature-g visual-keysig-c visual-keysig-g'
 }
 release={id:lesson for lesson,ids in reviewed.items() for id in ids.split()}
 for n in notes:

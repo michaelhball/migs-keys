@@ -14,7 +14,7 @@ The **root** names the chord: C for C major, A for A minor. With that root as th
 
 Noteheads stacked above each other are played together. They share a stem and duration. Each chord here is a **half note**, followed by a **half rest**: play on 1, hold through 2, release on 3, and remain silent through 4. Use that silence to move and prepare.
 
-## Practise · about 20 minutes
+## Exercise A · step by step
 
 1. Play C, E and G separately, then together. Listen for whether one note arrives late. Try again at a comfortable volume with the fingers already touching their keys.
 2. Release and move to A–C–E. Play it separately, then together. Keep the wrist comfortable.
@@ -30,6 +30,34 @@ Try playing each chord broken, then together. The pitches stay the same; only th
 
 [Musictheory.net: introduction to chords](https://www.musictheory.net/lessons/40) gives the larger picture. For now, retain the two shapes **C–E–G** and **A–C–E**. Diminished and augmented chords can wait.
 
-## Check and continue
+## Check exercise A
 
 Can you find both shapes without the player, start their notes together, and release for the full rest? If so, Lesson 9 adds two more major chords and a simple bass part.
+
+## Use the chords in three different ways
+
+A introduces the two block-chord shapes. Select B, C or D to load a different score and demonstration rather than improvising an unspecified variation.
+
+### B · Broken-chord accompaniment
+
+Instead of pressing the three notes together, play **lowest–middle–highest–middle**, one note per beat. For C that is C4–E4–G4–E4; for Am it is A3–C4–E4–C4. Use fingers 1–3–5–3. This is a common way of turning chord notes into accompaniment.
+
+The first four bars alternate C and Am. The second four begin with Am, so read the order. The most useful short practice unit is the last middle note of one bar into the lowest note of the next. Move the hand as a unit between the two shapes.
+
+### C · Chords in a new rhythm
+
+Return to block chords, but sound them on **1, 2 and 3**, holding the third chord through 4. The notes of each chord must still arrive together. Do not turn the half note on 3 into two repeated quarter-note attacks.
+
+Try one bar on C first. Then change to Am without losing the rhythm. Compare the sound with B: the harmony is the same, but the texture and attacks differ.
+
+### D · Melody made from the two chords
+
+This eight-bar right-hand melody takes its pitches from the C and Am shapes. Each bar contains two quarter notes followed by a half note. Some bars rise, others descend or skip to the top note first.
+
+Learn bars 1–4, then read the changed order in bars 5–8. Practise the move from the final E of bar 7 to the G beginning bar 8. After playing, sound the two block chords and hear how the melody relates to them.
+
+## Listening task and session plan
+
+Without playing, predict whether B will sound more continuous than A. Play or listen to both and describe the difference in terms of **together versus separate notes** and **sound versus rests**, rather than just “happy” or “sad”.
+
+Use 5–10 minutes for A, 10 for B, 5 for C and 10 for D. If one shape is uncomfortable, omit the speed target and work on locating it without strain. Finish by finding C major and Am from their chord names, then reading one unfamiliar bar of D without its finger numbers.

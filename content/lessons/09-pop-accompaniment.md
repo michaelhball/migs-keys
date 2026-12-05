@@ -25,7 +25,7 @@ Start with little finger **5 on C3**, as in Lesson 4. For this exercise, move th
 
 Play bass and chord together on **1**, hold through **2**, then release and play the same bass and chord again on **3**. Hold through **4**. Change to the next chord on the following 1. The two half notes fill each 4/4 bar.
 
-## Practise · about 25 minutes
+## Exercise A · step by step
 
 1. Learn the right-hand F and G shapes separately. Play their notes broken, then together. Read each shape before checking the piano view.
 2. Play the right-hand sequence C–Am–F–G. Pause between chords while learning the moves; then try two half notes per bar at a slow steady pace.
@@ -40,6 +40,41 @@ Select Electric piano or Organ. On organ, the sound holds at a steady level unti
 
 [Musictheory.net: chords](https://www.musictheory.net/lessons/40) can help you recognise the stacked-note shapes. Lesson 10 will reduce the right-hand movement without changing these four chords.
 
-## Check and continue
+## Check exercise A
 
 Play a complete four-bar loop with no unplanned pauses. If moving both hands at once is still difficult, keep practising two-bar groups before increasing speed.
+
+## Build an accompaniment you can keep playing
+
+The extra exercises use the same four chords. No new chord vocabulary is required. Each selection loads a complete score and a specific set of instructions.
+
+### B · Bass route
+
+Play C3, A2, F2 and G2 with the left hand alone. Each sounds twice in its bar, on counts 1 and 3. Move the whole hand with finger 5 rather than holding a wide stretch. Read the bass-clef location, find the key, then look ahead before the next move.
+
+When the route is clear, return to A for one four-bar cycle with both hands. The point of this separate study is to remove uncertainty about the jumps before coordinating them with chords.
+
+### C · Broken chords with bass
+
+The right hand now plays **root–middle–top–middle** as four quarter notes. The left root enters on 1 and 3 and releases on 2 and 4. These bass notes last one beat, unlike A's half notes.
+
+Learn each right-hand pattern separately. Add the bass to one bar, then practise the last two beats of one chord into the first two of the next. Play all eight bars only after the two largest moves feel predictable.
+
+### D · Sixteen-bar accompaniment
+
+This longer score uses a different progression:
+
+| Bars | Chords, one per bar |
+| --- | --- |
+| 1–4 | C – F – C – G |
+| 5–8 | Am – F – G – C |
+| 9–12 | Am – F – C – G |
+| 13–16 | C – Am – G – C |
+
+Use two half-note attacks in each bar, as in A. Learn each four-bar phrase, then overlap the joins at bars 4–5, 8–9 and 12–13. Read the final C as a destination; hold its written duration rather than stopping early because the piece feels finished.
+
+## A musical comparison
+
+Play four bars of A and four bars of C at the same quarter-note tempo. C has more individual attacks, but the bars last exactly the same time. This is a change of accompaniment pattern, not necessarily a change of tempo.
+
+Allow 5 minutes for bass preparation, 10 for A, 10 for C and 10–15 for D. Split the work over sessions if needed. The G chord contains G–B–D; playing that chord alone does not require F♯. Lesson 12 will explain the G-major **key signature**, using the F♯ in Lord of the Dance.

@@ -14,7 +14,7 @@ Ascending fingering is **1 2 3, 1 2 3 4 5**. Play C D E, then move the thumb to 
 
 Descending, play **5 4 3 2 1, 3 2 1**. After thumb on F, bring finger 3 to E while moving the hand left. First try just D–E–F–G and G–F–E–D. Stop if the movement feels strained; a small lift and reposition is better than forcing a smooth connection.
 
-## Practise · about 25 minutes
+## Exercise A · step by step
 
 1. **Recall Lesson 6.** Read and play its first two bars once. Check F and G before adding more notes.
 2. **Player bars 1–4: the scale.** Bars 1–2 go up; bars 3–4 come down. The top C is played twice, once at each direction's start. Begin without a metronome. Aim for even volume and an unhurried thumb crossing.
@@ -31,6 +31,34 @@ A **semitone** is the distance to the next keyboard key, including black keys. A
 
 [Musictheory.net: major scales](https://www.musictheory.net/lessons/21) shows this pattern. Focus on C major and then return to the keyboard.
 
-## Check and continue
+## Check exercise A
 
 Find A4, B4 and C5 from the staff without finger numbers. Play the scale slowly, then the eight-bar melody. Log the specific crossing or position change that needs another session. Recheck it tomorrow, even if you continue to Lesson 8 today.
+
+## Apply the scale in other music
+
+The **Exercise** selector separates four studies. A contains the scale and melody described above. The other studies let you test the same movements in different musical settings.
+
+### B · Crossings in short phrases
+
+The first two bars are D–E–F–G, then G–F–E–D. This puts the thumb crossing inside a phrase, rather than always starting from C. Bars 3–4 approach the same movement from C and return to it.
+
+First play without a fixed pulse. Notice whether the wrist twists or the thumb reaches while the rest of the hand stays fixed. Move the hand along the keyboard. Once the motion feels comfortable, count four even beats and keep the crossing note as quiet as its neighbours.
+
+### C · Two positions, one melody
+
+This eight-bar melody alternates the notes of C4–E4–G4 and F4–A4–C5. Use fingers 1–3–5 after moving the whole hand into the appropriate position. The descending versions reverse that order. Each bar ends with a half note, so prepare the next position while listening to the held note, then release and move.
+
+Test bars 1–2 and 6–7 as separate joins. These are position changes, rather than the thumb crossing used in the scale.
+
+### D · Eight-bar reading piece
+
+This new piece combines steps, skips and changes of position. Plan the movements once with **Show fingering**, then hide the numbers and read the pitches. The keyboard view remains available to check a position.
+
+Before bar 2, move the thumb to G4 for the rising G–A–B–C5 group. Before bar 3, prepare finger 5 on C5 for its descending answer. Bars 5–6 use the F4–C5 area; bars 7–8 return toward middle C. Practise each arrival in its musical context, starting one or two notes before it.
+
+## How much to practise
+
+Use about 5 minutes for B, 10 for A, 10 for C, and 10 for D, across one or more sessions. A full lesson can take several days. Test one crossing again after doing a different exercise; this checks recall more effectively than immediately repeating it many times.
+
+Finish by playing one scale and one melody. If the scale is comfortable but the melody is not, keep working on the melody's particular position changes rather than making the scale faster.

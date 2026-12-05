@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { musicPlayer, measures, notation } from '../public/music.js';
+import { musicPlayer, measures, notation, lessonStudies } from '../public/music.js';
 
 test('song defaults use their own reference tempo and convert the counted note value',async()=>{
   const {referenceTempo,songTempo,performancePlayer}=await import('../public/performance.js');
@@ -27,6 +27,14 @@ test('song defaults use their own reference tempo and convert the counted note v
 test('available lesson exercises have complete bars, matching hand keyboards, and notation', async () => {
   const course = JSON.parse(await readFile(new URL('../content/course.json', import.meta.url), 'utf8'));
   for (const lesson of course.lessons.filter(x => x.file)) {
+    for (const {exercise} of lessonStudies(lesson)) {
+      for (const bar of measures(exercise)) assert.equal(bar.reduce((sum,x)=>sum+x.event.beats,0),4);
+      assert.match(musicPlayer(exercise,60,'notation'),/notation-display/);
+      for(const event of exercise.events)for(const hand of ['right','left']) {
+        const ns=event[hand]||[];assert.equal(new Set(ns.map(n=>n.finger)).size,ns.length);
+        for(const n of ns)assert.ok(Number.isInteger(n.midi)&&n.midi>=21&&n.midi<=108&&n.finger>=1&&n.finger<=5);
+      }
+    }
     for (const bar of measures(lesson.exercise)) assert.equal(bar.reduce((sum, x) => sum + x.event.beats, 0), 4);
     const html = musicPlayer(lesson.exercise, 60, 'notation');
     assert.match(html, /notation-display/);
@@ -218,4 +226,19 @@ test('Simple Gifts section B starts at its sung pickup within bar 8', async () =
   assert.equal(a.events.reduce((sum,e)=>sum+e.beats,0)+b.events.reduce((sum,e)=>sum+e.beats,0),64);
   assert.equal(lyricIndexAt(lyrics,{bar:6,beat:1.5},4),3);
   assert.equal(lyricIndexAt(lyrics,b.events[0],4),4);
+});
+
+
+test('G-major signatures cover F in both octaves and naturals reset at the bar line',async()=>{
+  const course=JSON.parse(await readFile(new URL('../content/course.json',import.meta.url),'utf8'));
+  const lesson=course.lessons.find(l=>l.id===12);
+  const natural=lesson.studies.find(s=>s.id==='naturals').exercise;
+  const html=notation(natural,false);
+  assert.equal((html.match(/written-accidental key-signature/g)||[]).length,2,'repeat signature at each system');
+  assert.equal((html.match(/note-accidental" data-sign="natural"/g)||[]).length,2);
+  assert.equal((html.match(/note-accidental" data-sign="sharp"/g)||[]).length,0,'signature resumes after barline');
+  const octaves={title:'F sharps',keySignature:'G',events:[66,78,66,78].map(midi=>({beats:1,right:[{midi}]}))};
+  assert.doesNotMatch(notation(octaves),/note-accidental/,'both F4 and F5 use the key signature');
+  assert.match(notation(octaves),/key-signature" data-sign="sharp" transform="translate\(76 65\)/,'sharp centred on top treble line F5');
+  assert.throws(()=>notation({...octaves,keySignature:'D'}),/Unsupported/);
 });

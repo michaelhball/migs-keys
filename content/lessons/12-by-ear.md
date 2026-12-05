@@ -1,34 +1,71 @@
 ## Your goal
 
-Find a short phrase by ear, then play the first four bars of Ode to Joy in two different positions. This combines listening, reading and a practical introduction to **transposition**.
+Read a key signature, play F-sharps without a sharp printed beside every note, and move a melody from C to G. We will use the F♯ you encountered in **Lord of the Dance** as a practical example. There are five separate exercises in the selector; spread them across sessions if needed.
 
-## Listen before looking
+## Where the sharp is written matters
 
-Rest your right hand over C4–G4, with thumb on C. Listen to the first phrase from Lesson 11 without watching its keyboard. Find the opening E, then try the next two notes. Ask whether each note repeats, rises or falls. Check the score only after making an attempt; work with two or three notes at a time.
+A **sharp (♯)** raises a natural letter-name pitch by one semitone: F becomes F♯, the black key immediately to the right of F. A **flat (♭)** lowers a natural pitch by one semitone. Not every sharp or flat is a black key: E♯, for example, is the same piano key as F. You only need F♯ for today's playing.
 
-If you already remember all four bars, sing or hum the phrase and then play it. The aim is to connect the sound you intend with the keys, not to test whether you have forgotten the score.
+A sharp or flat beside an individual note is an **accidental**. In ordinary modern notation it applies to that pitch in the same octave for the rest of the bar. A bar line normally resets this local change. A tie across a bar line preserves the tied pitch; we will practise ties separately later.
 
-## Move the whole phrase
+Sharps or flats placed **after the clef, before the time signature at the beginning**, form the **key signature**. They specify altered letter names throughout the music, in every octave, until the signature changes. A bar line does not cancel the key signature.
 
-Put your right thumb on **G4**, with fingers 2–5 over **A4 B4 C5 D5**. The new first note is **B4**, still played with finger 3. Keep the same rhythm and finger pattern as the phrase in C.
+## Why the top-line sharp means F-sharp
 
-The correspondence is **C→G, D→A, E→B, F→C, G→D**. All these notes are white keys. A full G-major scale also contains F♯ (F sharp, the black key immediately right of F), but this five-note phrase never reaches that note; you do not need that scale today.
+In the treble clef, the top line is **F5**. The key-signature sharp is centred on that line, so its vertical position identifies the letter **F**. As a key-signature instruction it applies to every F, including **F4 in the bottom space**. It does not apply to all notes on that top line only, nor does it mean every note in the piece is sharp.
 
-**Transposing** means moving every pitch by the same interval, preserving the melody’s pitch relationships and rhythm. An **interval** is the distance between pitches. C to G spans five letter names, counting C and G: C D E F G. This move is a perfect fifth upward, or seven semitones. You only need this example now, not a table of every interval.
+The bass staff carries the same signature in a different position: F3 is its fourth line from the bottom. The clef changes how you read the staff; the signature still says F-sharp.
 
-## Practise · about 20–25 minutes
+With no sharps or flats, **C major** uses C D E F G A B C. **G major** uses G A B C D E F♯ G. Both follow the whole-step/half-step pattern from Lesson 7. G major needs F♯ so that E–F♯ is a whole tone and F♯–G is a semitone. A signature alone does not identify a unique key: G major shares its signature with E minor, a later topic. Today's examples are in G major.
 
-1. Find the first phrase by ear in C. Use a short section, then compare with Lesson 11.
-2. In this player, **bars 1–4** show that phrase in C. Read and play it without the finger numbers.
-3. Move the thumb to G4. Play B B C5 D5, the first bar of the new version. Then check the score.
-4. **Bars 5–8** show the same phrase in G. Keep its dotted rhythm unchanged. B4 is on the treble middle line, C5 in the third space and D5 on the fourth line.
-5. Alternate the two versions, pausing to reposition between them. The pause is for this comparison; the demonstration plays them consecutively at the written tempo.
-6. Invent a two-bar phrase using C D E F G, then move it to G A B C D. Keep the rhythm simple enough that you can hear whether the shape stayed the same.
+[Musictheory.net: key signatures](https://www.musictheory.net/lessons/24) provides another visual explanation. Read the one-sharp example; learning every key signature can wait.
 
-[Musictheory.net: generic intervals](https://www.musictheory.net/lessons/30) explains counting letter names. Concentrate on steps, thirds and the C-to-G fifth; interval qualities will receive more practice later.
+## A · Find the phrase in C
 
-## Check and review
+Right thumb on C4; fingers 2–5 over D4–G4. The first note is E4 with finger 3. This is the eight-bar Ode to Joy opening from Lesson 11.
 
-Can you play both versions starting from the correct E or B, and hear that the second version is higher while retaining the same melody? At your next session, try to recover the G version before checking the score.
+Listen to its first two bars without watching the keyboard. Try to find them by ear, then check the score. If you already remember the tune, hum the intended sound before playing it. The task is to connect sound with keys, not to forget what you have learned.
 
-This completes the second lesson block. Review one accompaniment from Lessons 9–10 and one melody from Lessons 7 or 11. Amazing Grace and Simple Gifts are optional song projects; you can take just their first phrase while these skills settle.
+Read the whole theme, retaining its dotted endings. When the notes are familiar, select B.
+
+## B · The same theme in G
+
+Move the right thumb to **G4**; fingers 2–5 rest over **A4 B4 C5 D5**. Begin on **B4 with finger 3**. The written rhythm and finger pattern stay the same.
+
+The mapping is C→G, D→A, E→B, F→C, G→D. **Transposition** moves every pitch by the same interval while preserving the relationships and rhythm. Here that interval is a perfect fifth: five letter names counting both endpoints, or seven semitones.
+
+This particular tune never reaches an F in its G-major version, so it uses only white keys even though the score has an F♯ key signature. A key signature does not require every altered note to appear in every melody.
+
+Learn bars 1–4 in G, then bars 5–8. Compare the last two bars in C and G. Name E or B as the starting note before changing versions.
+
+## C · G-major scale
+
+Play **G4 A4 B4 C5 D5 E5 F♯5 G5** with fingers **1 2 3 1 2 3 4 5**. Descend with **5 4 3 2 1 3 2 1**. The top G sounds twice in the exercise, once at each direction's start. The left hand rests.
+
+New treble positions: **E5 is the top space, F5 the top line, and G5 the space immediately above the staff**. F♯5 has the same staff position as F5; the signature changes the pitch you play.
+
+Before the full scale, practise E5–F♯5–G5 with fingers 3–4–5, then descend. F♯ is the left black key in a group of three; C♯ is the left black key in a group of two. Use the groups to orient yourself rather than guessing from the key's colour.
+
+## D · Connect this to Lord of the Dance
+
+In the local G-major arrangement, bar 4's descending right-hand notes are **C5 B4 A4 G4 F♯4 F♯4 D4 D4**. They are eighth notes, counted **1 & 2 & 3 & 4 &**. The two Fs in the bottom space are sharp because of the signature at the start; the final two Ds are white keys.
+
+Exercise D begins with those pitches as **quarter notes over two bars** to give you more reading time, then adds a short original answer. This is a pitch-reading study with a deliberately slower written rhythm. Its finger suggestions suit this study; the song viewer may use different fingers for its preceding phrase.
+
+Learn D, then open [Lord of the Dance](#song/lord-of-the-dance), select the verse, and find bar 4. Step through its original eighth-note figure in Piano view, then read it in Sheet music. The sharp on F5's line also governs those lower F4 notes.
+
+## E · A natural temporarily changes the instruction
+
+A **natural sign (♮)** cancels the sharp or flat that would otherwise apply. Exercise E remains in G major, but bar 1 goes **F♯4, F4, F4, G4**. A natural appears at the first F-natural. The next F in that octave stays natural for the rest of the bar.
+
+At the start of bar 2, F becomes F♯ again because the local cancellation has ended and the key signature still applies. Bar 3 cancels it again; bar 4 restores it through the signature. Read these changes before pressing any keys, then play one note per beat.
+
+This differs from changing the key signature itself. We have changed a local note, not declared a new key.
+
+## Session route and checks
+
+Use 5–10 minutes to compare A and B, 5–10 for the G scale, 10 for D and its song connection, and 5 for E. You can split the lesson: A–C in one session, D–E in another. The exercise selector remembers where you stopped.
+
+Before checking the keyboard view, answer these aloud: Which letter does the signature alter? Does it affect F4 as well as F5? What happens to F after the natural and after the next bar line? Then play one example of each answer.
+
+At the next session, read E again before listening. Record whether any mistake came from the letter name, octave, accidental or rhythm. Review one accompaniment from Lessons 9–10 alongside this reading work before continuing to the blues lessons.

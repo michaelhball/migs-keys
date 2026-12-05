@@ -45,5 +45,7 @@ for number,(file,title,desc,exercise,checks) in data.items():
  item=course['lessons'][number-1]
  exercise['description']='Four quarter-note beats per bar. Tempo counts quarter notes. Finger numbers are suggestions.'
  item.update(title=title,description=desc,focus=title,duration=25,status='ready',defaultView='notation',file=file,exercise=exercise,checkpoints=checks)
+import runpy
+runpy.run_path(str(root/'scripts/lesson-studies.py'),init_globals=globals())
 p.write_text(json.dumps(course,ensure_ascii=False,indent=2)+'\n')
 print('Built lessons 7–12')

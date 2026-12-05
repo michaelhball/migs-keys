@@ -6,6 +6,9 @@ const pitches = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', '
 export const noteName = midi => pitches[midi % 12] + (Math.floor(midi / 12) - 1);
 export const handNotes = (event, hand) => typeof event === 'number' ? (hand === 'right' ? [{ midi: event }] : []) : (event[hand] || []);
 export const eventBeats = event => typeof event === 'number' ? 1 : (event.beats || 1);
+export function lessonStudies(lesson) {
+  return [{id:'main',title:lesson.exercise.title,instructions:lesson.practiceInstructions || '',exercise:lesson.exercise},...(lesson.studies || [])];
+}
 export function handsFor(exercise) { return ['right', 'left'].filter(hand => exercise.events.some(event => handNotes(event, hand).length)); }
 export function measures(exercise) {
   const result = []; let bar = [], beat = 0;
@@ -36,7 +39,13 @@ function noteY(midi, bottom, hand) {
   const step = Number(name.slice(-1)) * 7 + 'CDEFGAB'.indexOf(name[0]);
   return bottom - (step - (hand === 'right' ? 30 : 18)) * 5;
 }
+function accidental(sign, x, y, extra='') {
+  const shape=sign==='sharp'?'M-3 -12V12 M3 -14V10 M-7 -4L7 -7 M-7 4L7 1':'M-3 -12V6L3 3 M-3 -3L3 -6V12';
+  return `<g class="written-accidental ${extra}" data-sign="${sign}" transform="translate(${x} ${y})"><path d="${shape}" stroke="currentColor" stroke-width="2" fill="none"/></g>`;
+}
 export function notation(exercise, showFingering = true) {
+  if (exercise.keySignature && !['C','G'].includes(exercise.keySignature)) throw new Error('Unsupported lesson key signature');
+  const keySharp=exercise.keySignature==='G';
   const bars = measures(exercise), hands = handsFor(exercise), height = hands.length === 2 ? 300 : 175;
   let html = '';
   for (let row = 0; row < bars.length; row += 2) {
@@ -48,6 +57,7 @@ export function notation(exercise, showFingering = true) {
       for (let y = top; y <= bottom; y += 10) drawing += `<path d="M20 ${y}H775" class="staff-line"/>`;
       const anchor = hand === 'left' ? top + 10 : bottom - 10;
       drawing += `<g class="${hand === 'left' ? 'bass' : 'treble'}-clef" data-anchor-y="${anchor}" transform="translate(27 ${anchor})"><path d="${musicGlyphs[hand === 'left' ? 'bass' : 'treble']}" transform="scale(.04 -.04)" fill="currentColor"/></g>`;
+      if (keySharp) drawing += accidental('sharp',76,hand==='left'?top+10:top,'key-signature');
       drawing += `<text x="87" y="${top + 17}" font-size="24" font-family="serif">4</text><text x="87" y="${bottom - 2}" font-size="24" font-family="serif">4</text>`;
       for (let b = 0; b < 2 && bars[row + b]; b++) {
         const accidentals = new Map();
@@ -61,8 +71,8 @@ export function notation(exercise, showFingering = true) {
           }
           notes.forEach(n => {
             const y = noteY(n.midi, bottom, hand), name = noteName(n.midi), pitchId = name[0] + name.slice(-1), sharp = name.includes('♯');
-            const previous = accidentals.get(pitchId) || false;
-            if (sharp !== previous) drawing += `<text x="${x - 24}" y="${y + 7}" font-size="24" class="music-symbol">${sharp ? '♯' : '♮'}</text>`;
+            const previous = accidentals.has(pitchId) ? accidentals.get(pitchId) : keySharp && name[0]==='F';
+            if (sharp !== previous) drawing += accidental(sharp?'sharp':'natural',x-24,y,'note-accidental');
             accidentals.set(pitchId, sharp);
             for (let ly = bottom + 10; ly <= y; ly += 10) drawing += `<path d="M${x - 12} ${ly}h24" class="staff-line"/>`;
             for (let ly = top - 10; ly >= y; ly -= 10) drawing += `<path d="M${x - 12} ${ly}h24" class="staff-line"/>`;

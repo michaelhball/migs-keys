@@ -63,3 +63,5 @@ main>.text-link+.page-intro{margin-top:18px}
 .song-category{margin:32px 0}.song-card h3{font-size:24px;line-height:1.2;margin:14px 0}
 
 .lyrics-panel{margin:20px 0;padding:18px;background:#f7f8f4;border:1px solid var(--line);border-radius:8px}.lyrics-panel h3{margin:0}.lyric-lines{margin:10px 0}.lyric-lines p{margin:0;padding:3px 10px;border-left:3px solid transparent}.lyric-lines .current-lyric{border-color:#4b8a39;background:#e5eddc;font-weight:600}.lyrics-panel .fine{margin-top:8px}
+
+.lesson-study-picker{display:grid;gap:8px;margin:20px 0}.lesson-study-picker label{font-weight:600}.lesson-study-picker select{max-width:100%;width:100%}.study-instructions{padding:18px 20px;margin:16px 0 24px;border-left:3px solid var(--green);background:#f5f7f1;font-size:14px}.study-instructions>:last-child{margin-bottom:0}.study-instructions li{margin:8px 0}

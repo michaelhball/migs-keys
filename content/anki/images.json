@@ -419,6 +419,11 @@
     "clef": "treble",
     "meter": null
   },
+  "g-signature-fs": {
+    "music": "\\key g \\major fis'4 fis''4",
+    "clef": "treble",
+    "meter": null
+  },
   "treble-a3": {
     "music": "a4",
     "clef": "treble",

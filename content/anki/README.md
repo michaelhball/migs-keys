@@ -1,6 +1,6 @@
 # Music theory cards
 
-Original questions and LilyPond diagrams for Migs Keys. The library currently contains 379 facts and 578 cards. Some facts have a separate reverse card; others deliberately use one clear question. Lessons 1–6 contain 44 facts / 70 cards.
+Original questions and LilyPond diagrams for Migs Keys. The library currently contains 383 facts and 582 cards. Some facts have a separate reverse card; others deliberately use one clear question. Lessons 1–6 contain 44 facts / 70 cards.
 
 ## Study and updates
 

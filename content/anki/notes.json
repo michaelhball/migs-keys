@@ -706,7 +706,7 @@
     "topic": "song-theory",
     "source": "https://www.musictheory.net/lessons/20",
     "pack": "fur-elise",
-    "alsoLesson": 99
+    "alsoLesson": 12
   },
   {
     "id": "dsharp5",
@@ -1383,7 +1383,7 @@
   },
   {
     "id": "flat-sign",
-    "lesson": 99,
+    "lesson": 12,
     "front": "What does ♭ do to a pitch?",
     "back": "Lowers the natural letter-name pitch by one semitone.",
     "reverse": "Which accidental lowers a pitch by one semitone?",
@@ -1391,12 +1391,11 @@
     "extra": "",
     "topic": "accidentals",
     "source": "https://www.musictheory.net/lessons/20",
-    "pack": "advanced",
-    "plannedLesson": 7
+    "pack": "course"
   },
   {
     "id": "natural-sign",
-    "lesson": 99,
+    "lesson": 12,
     "front": "What does ♮ mean?",
     "back": "Use the unaltered letter-name pitch, cancelling a sharp or flat that would otherwise apply.",
     "reverse": "Which accidental restores a letter-name pitch to its natural form?",
@@ -1404,12 +1403,11 @@
     "extra": "",
     "topic": "accidentals",
     "source": "https://www.musictheory.net/lessons/20",
-    "pack": "advanced",
-    "plannedLesson": 7
+    "pack": "course"
   },
   {
     "id": "accidental-bar",
-    "lesson": 99,
+    "lesson": 12,
     "front": "In ordinary modern notation, how long does a written accidental normally apply?",
     "back": "Through the rest of that bar, for the same pitch and octave.",
     "reverse": "",
@@ -1417,8 +1415,7 @@
     "extra": "A tie across a bar line preserves the tied pitch. A key signature continues beyond the bar.",
     "topic": "accidentals",
     "source": "https://www.musictheory.net/lessons/20",
-    "pack": "advanced",
-    "plannedLesson": 7
+    "pack": "course"
   },
   {
     "id": "semitone",
@@ -1730,7 +1727,7 @@
   },
   {
     "id": "key-signature-c",
-    "lesson": 20,
+    "lesson": 12,
     "front": "How many sharps or flats are in C major?",
     "back": "No sharps or flats.",
     "reverse": "Which major key has no sharps or flats?",
@@ -1754,7 +1751,7 @@
   },
   {
     "id": "key-signature-g",
-    "lesson": 20,
+    "lesson": 12,
     "front": "How many sharps or flats are in G major?",
     "back": "1 sharp.",
     "reverse": "Which major key has 1 sharp?",
@@ -4416,7 +4413,7 @@
   },
   {
     "id": "visual-keysig-c",
-    "lesson": 20,
+    "lesson": 12,
     "front": "Which <b>major</b> key has this key signature?<img class=\"notation\" src=\"migs-keysig-c.png\" alt=\"Music notation to identify\">",
     "back": "C major.",
     "reverse": "Picture or draw the key signature of C major.",
@@ -4428,7 +4425,7 @@
   },
   {
     "id": "visual-keysig-g",
-    "lesson": 20,
+    "lesson": 12,
     "front": "Which <b>major</b> key has this key signature?<img class=\"notation\" src=\"migs-keysig-g.png\" alt=\"Music notation to identify\">",
     "back": "G major.",
     "reverse": "Picture or draw the key signature of G major.",
@@ -4592,6 +4589,54 @@
     "extra": "The same signature can also belong to its relative minor; the prompt specifies major.",
     "topic": "keys",
     "source": "https://www.musictheory.net/lessons/24",
+    "pack": "course"
+  },
+  {
+    "id": "key-signature-scope",
+    "lesson": 12,
+    "front": "In a key signature, does a sharp apply only to the octave where it is printed?",
+    "back": "No. It applies to that letter name in every octave, until the signature changes or a local accidental overrides it.",
+    "reverse": "",
+    "reverseAnswer": "",
+    "extra": "",
+    "topic": "keys",
+    "source": "https://www.musictheory.net/lessons/24",
+    "pack": "course"
+  },
+  {
+    "id": "key-signature-f-line",
+    "lesson": 12,
+    "front": "Why does a key-signature sharp on the top treble line identify F?",
+    "back": "The top treble line is F5. Its position identifies F; the signature applies to every F, including F4.",
+    "reverse": "",
+    "reverseAnswer": "",
+    "extra": "",
+    "topic": "keys",
+    "source": "https://www.musictheory.net/lessons/24",
+    "pack": "course"
+  },
+  {
+    "id": "g-signature-f-octaves",
+    "lesson": 12,
+    "front": "Name both notes, including their octaves.<img class=\"notation\" src=\"migs-g-signature-fs.png\" alt=\"Music notation to identify\">",
+    "back": "F♯4 and F♯5. The key signature sharpens F in both octaves.",
+    "reverse": "",
+    "reverseAnswer": "",
+    "extra": "",
+    "topic": "keys",
+    "source": "https://www.musictheory.net/lessons/24",
+    "pack": "course"
+  },
+  {
+    "id": "g-natural-reset",
+    "lesson": 12,
+    "front": "In G major, F4 has a natural sign. What happens to F4 in the next bar, with no new accidental or tie?",
+    "back": "It is F♯4 again: the local natural has ended, and the key signature still applies.",
+    "reverse": "",
+    "reverseAnswer": "",
+    "extra": "",
+    "topic": "accidentals",
+    "source": "https://www.musictheory.net/lessons/20",
     "pack": "course"
   },
   {

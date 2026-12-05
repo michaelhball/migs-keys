@@ -19,7 +19,7 @@ Each lesson contains:
 | Lessons | Topics |
 | --- | --- |
 | 1–6 | Keyboard notes, rhythm, treble and bass clefs, hand coordination, and an eight-measure piece |
-| 7–12 | Scales, intervals, chords, inversions, phrasing, playing by ear, and transposing |
+| 7–12 | Scales, intervals, chords, inversions, phrasing, playing by ear, key signatures, and transposing |
 | 13–19 | Seventh chords, 12-bar blues, swing, improvisation, jazz progressions, and lead sheets |
 | 20–24 | Classical reading, pop accompaniment, backing tracks, synthesizers, and repertoire review |
 
@@ -44,3 +44,9 @@ Choose a tempo that lets you prepare each movement and hear errors. Identify the
 At a check-in, report what you practised, which parts were reliable, where you hesitated, and what you want to work on next. Use this information to revise the assignment. Current progress is stored in `data/progress.json`.
 
 External videos and books are used for specific demonstrations or pieces. Source links are listed in the app's Resources view. The exercises provided locally are enough to begin; books and paid courses are optional.
+
+## Expanded practice format
+
+Lessons 5–11 have four selectable studies each; Lesson 12 has five. The player supplies a separate score, keyboard view and numbered practice instructions for every study. Use a short preparation, a worked example, a changed rhythm or texture, and a longer piece rather than relying on unspecified repetitions of one pattern. Provide enough material for 30–40 minutes, with a shorter route and permission to split a lesson across sessions.
+
+Lesson 12 explicitly teaches key-signature placement and scope, G major's F-sharp, local naturals and bar-line resets. It connects the top-line F5 sharp to the F4 notes in the learner's Lord of the Dance arrangement. New concepts must be reflected in the lesson-scoped flashcard release map.

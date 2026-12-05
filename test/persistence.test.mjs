@@ -81,6 +81,10 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   assert.equal((await request('/api/state')).data.settings.songView, 'notes');
   assert.equal((await request('/api/settings', 'PUT', {lessonFingering:{lessonId:7,show:'yes'}})).status,400);
   await request('/api/settings', 'PUT', {lessonFingering:{lessonId:7,show:true}});
+  assert.equal((await request('/api/settings','PUT',{lessonStudy:{lessonId:5,studyId:'missing'}})).status,400);
+  assert.equal((await request('/api/settings','PUT',{lessonStudy:{lessonId:13,studyId:'main'}})).status,400);
+  await request('/api/settings','PUT',{lessonStudy:{lessonId:5,studyId:'short-piece'}});
+
   await request('/api/settings','PUT',{lyricVerse:{songId:'amazing-grace',verse:2}});
   assert.equal((await request('/api/settings','PUT',{lyricVerse:{songId:'amazing-grace',verse:6}})).status,400);
   assert.equal((await request('/api/settings','PUT',{songFingering:{songId:'missing',show:true}})).status,400);
@@ -136,6 +140,7 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   assert.deepEqual(saved.completed, [1]);
   assert.deepEqual(saved.checkpoints['1'], [0, 1]);
   assert.equal(saved.settings.tempo, 72);
+  assert.equal(saved.settings.lessonStudies[5],'short-piece');
   assert.equal(saved.settings.melodyTempo, 105);
   assert.equal(saved.settings.timer.elapsed, 42);
   await request('/api/drafts/1', 'PUT', { ...draft, worked: 'A new draft to resume.' });
@@ -171,6 +176,7 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   assert.equal(saved.drafts['1'].worked, 'A new draft to resume.');
   assert.deepEqual(saved.checkpoints['1'], [0, 1]);
   assert.equal(saved.settings.tempo, 72);
+  assert.equal(saved.settings.lessonStudies[5],'short-piece');
   assert.equal(saved.settings.melodyTempo, 105);
   assert.deepEqual(saved.settings.songTempos,{'fur-elise':90});
   assert.equal(saved.settings.timer.elapsed, 42);
