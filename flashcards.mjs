@@ -3,8 +3,8 @@ import {readFile, writeFile, mkdir, rename, copyFile} from 'node:fs/promises';
 import path from 'node:path';
 import {randomUUID, createHash} from 'node:crypto';
 
-const DAY=86400000, MINUTE=60000;
-export const defaultSettings=()=>({throughLesson:null,categories:null,direction:'both',newPerDay:10,noteSeconds:5,answerMode:'name',songPacks:[]});
+const DAY=86400000;
+export const defaultSettings=()=>({throughLesson:null,categories:null,autoAddCategories:false,autoCategoriesFrom:null,excludedCategories:[],direction:'both',newPerDay:10,noteSeconds:5,answerMode:'name',songPacks:[]});
 export const emptyReviews=()=>({version:1,settings:defaultSettings(),cards:{},reviews:[]});
 export const reviewDay=time=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(time);
 const pitchClasses={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -37,9 +37,20 @@ export function matches(card,settings,reached) {
   const included=limit===99 || (card.pack==='course'&&card.lesson>0&&card.lesson<=limit) || (card.alsoLesson>0&&card.alsoLesson<=limit) || settings.songPacks.includes(card.pack);
   return included && (settings.categories===null||settings.categories.includes(card.category)) && (settings.direction==='both'||card.direction===settings.direction);
 }
+// A chosen starter set grows when later lessons introduce material in another
+// category. Explicit exclusions win, so progress never re-enables a paused topic.
+export function selectedCategories(cards,settings,reached) {
+  const selected=new Set(settings.categories??cards.map(c=>c.category));
+  const limit=settings.throughLesson??reached,from=settings.autoCategoriesFrom;
+  if(settings.autoAddCategories&&Number.isInteger(from))for(const card of cards) {
+    if((card.pack==='course'&&card.lesson>from&&card.lesson<=limit)||(card.alsoLesson>from&&card.alsoLesson<=limit)||(limit===99&&card.pack==='advanced'))selected.add(card.category);
+  }
+  for(const id of settings.excludedCategories||[])selected.delete(id);
+  return [...selected].sort();
+}
 const orderKey=(day,id)=>createHash('sha256').update(day+id).digest('hex');
 export function queueFor(cards,state,reached,now) {
-  const day=reviewDay(now),today=state.reviews.filter(r=>r.day===day),selected=cards.filter(c=>matches(c,state.settings,reached));
+  const day=reviewDay(now),today=state.reviews.filter(r=>r.day===day),resolved={...state.settings,categories:selectedCategories(cards,state.settings,reached)},selected=cards.filter(c=>matches(c,resolved,reached));
   const seen=new Map(today.map(r=>[r.factId,r.cardId]));
   const buried=card=>seen.has(card.factId)&&seen.get(card.factId)!==card.id;
   const available=selected.filter(c=>!buried(c));
@@ -71,16 +82,34 @@ export function flashcardService({directory,notes,progress,now=Date.now}) {
   const categories=[...new Set(cards.map(c=>c.category))].sort();
   const reject=(status,message)=>{throw Object.assign(Error(message),{status});};
   const overview=async()=>{const [state,p]=await Promise.all([store.read(),progress()]),reached=reachedLesson(p),time=now();
-    return {settings:state.settings,reached,categories,...queueFor(cards,state,reached,time),cards,history:state.reviews.slice(-30).reverse(),serverTime:time};};
+    return {settings:state.settings,reached,categories,selectedCategories:selectedCategories(cards,state.settings,reached),...queueFor(cards,state,reached,time),cards,history:state.reviews.slice(-30).reverse(),serverTime:time};};
   const settings=async data=>{
     if(Object.keys(data).some(k=>!Object.hasOwn(defaultSettings(),k)))reject(400,'Unknown flashcard setting.');
+    if(data.autoCategoriesFrom!==undefined||data.excludedCategories!==undefined)reject(400,'Use the category controls to update automatic progression.');
+    if(data.autoAddCategories!==undefined&&typeof data.autoAddCategories!=='boolean')reject(400,'Choose whether to add later categories automatically.');
     if(data.throughLesson!==undefined&&data.throughLesson!==null&&![...Array.from({length:24},(_,i)=>i+1),99].includes(data.throughLesson))reject(400,'Choose a lesson limit.');
     if(data.categories!==undefined&&data.categories!==null&&(!Array.isArray(data.categories)||data.categories.some(c=>!categories.includes(c))))reject(400,'Choose available categories.');
     for(const [name,values] of Object.entries({direction:['both','forward','reverse'],answerMode:['name','piano']}))if(data[name]!==undefined&&!values.includes(data[name]))reject(400,`Invalid ${name}.`);
     if(data.newPerDay!==undefined&&(!Number.isInteger(data.newPerDay)||data.newPerDay<0||data.newPerDay>100))reject(400,'Choose 0–100 new cards per day.');
     if(data.noteSeconds!==undefined&&![0,3,5,8,10,15,20,30].includes(data.noteSeconds))reject(400,'Choose an available time limit.');
     if(data.songPacks!==undefined&&(!Array.isArray(data.songPacks)||data.songPacks.some(p=>!['fur-elise','journey'].includes(p))))reject(400,'Choose an available song pack.');
-    await store.update(s=>{Object.assign(s.settings,data);});return overview();
+    const reached=reachedLesson(await progress());
+    await store.update(s=>{
+      const current=s.settings,before=selectedCategories(cards,current,reached);
+      if(data.categories!==undefined) {
+        if(data.categories===null)current.excludedCategories=[];
+        else if(current.autoAddCategories) {
+          const removed=before.filter(id=>!data.categories.includes(id));
+          current.excludedCategories=[...new Set([...current.excludedCategories,...removed])].filter(id=>!data.categories.includes(id));
+        } else current.excludedCategories=current.excludedCategories.filter(id=>!data.categories.includes(id));
+      }
+      if(data.autoAddCategories===true&&current.autoCategoriesFrom===null)current.autoCategoriesFrom=reached;
+      if(data.autoAddCategories===false&&data.categories===undefined) {
+        // Turning automatic mode off freezes the current effective selection.
+        current.categories=before.filter(id=>cards.some(c=>c.category===id&&matches(c,{...current,categories:null},reached)));
+      }
+      Object.assign(current,data);
+    });return overview();
   };
   const start=async cardId=>{
     const data=await overview();if(!data.queue.includes(cardId))reject(409,'This card is no longer due. Refresh the review queue.');

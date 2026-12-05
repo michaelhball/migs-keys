@@ -107,6 +107,24 @@ try {
   await evaluate('document.querySelector("[data-fc-tab=settings]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-category=rests]")'),'mobile settings');
   assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth'));
   await writeFile(path.join(temp,'mobile-settings.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  // Automatic category progression is reflected by the live controls.
+  await request('flashcards/settings','PUT',{throughLesson:null});
+  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-setting=autoAddCategories]")'),'automatic category control');
+  await evaluate('document.querySelector("[data-fc-setting=autoAddCategories]").click()');
+  await poll(async()=>(await request('flashcards')).settings.autoAddCategories,'automatic mode saved');
+  await poll(()=>evaluate('!document.querySelector("[data-fc-setting=autoAddCategories]").disabled'),'automatic settings saved');
+  await request('active','PUT',{lessonId:7});
+  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');
+  await poll(()=>evaluate('document.querySelector("[data-fc-category=scales]")?.checked'),'scales automatically selected');
+  await evaluate('document.querySelector("[data-fc-category=scales]").click()');
+  await poll(async()=>(await request('flashcards')).settings.excludedCategories.includes('scales'),'manual exclusion saved');
+  await poll(()=>evaluate('!document.querySelector("[data-fc-category=scales]").disabled'),'exclusion controls saved');
+  await request('active','PUT',{lessonId:8});
+  await evaluate('document.querySelector("[data-fc-tab=settings]").click()');
+  await poll(()=>evaluate('document.querySelector("[data-fc-category=chords]")?.checked'),'chords automatically selected');
+  assert.equal(await evaluate('document.querySelector("[data-fc-category=scales]").checked'),false);
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
+  await writeFile(path.join(temp,'automatic-categories.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
   // Leaving the flashcard route disposes its MIDI listener.
   const count=(await request('flashcards')).history.length;
   await evaluate('location.hash="#today"');await poll(()=>evaluate('!!document.querySelector("#lesson-study")'),'lesson still works');

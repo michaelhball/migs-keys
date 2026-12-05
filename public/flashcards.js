@@ -25,7 +25,7 @@ export class FlashcardReview {
   eligible(card,ignoreCategories=false) {
     const s=this.data.settings,limit=s.throughLesson??this.data.reached;
     return (limit===99||(card.pack==='course'&&card.lesson>0&&card.lesson<=limit)||(card.alsoLesson>0&&card.alsoLesson<=limit)||s.songPacks.includes(card.pack))&&
-      (ignoreCategories||s.categories===null||s.categories.includes(card.category))&&(s.direction==='both'||s.direction===card.direction);
+      (ignoreCategories||(this.data.selectedCategories??s.categories??this.data.categories).includes(card.category))&&(s.direction==='both'||s.direction===card.direction);
   }
   render() {
     const d=this.data,s=d.settings,limit=s.throughLesson===99?'Full library':`Through Lesson ${s.throughLesson??d.reached}`;
@@ -116,12 +116,13 @@ export class FlashcardReview {
     catch(error){if(!this.dead){this.render();this.notice(error.message,true);}}
   }
   renderSettings() {
-    const s=this.data.settings,chosen=s.categories??this.data.categories;
+    const s=this.data.settings,chosen=this.data.selectedCategories??s.categories??this.data.categories;
     const categoryRow=id=>{const all=this.data.cards.filter(c=>c.category===id),available=all.filter(c=>this.eligible(c,true)).length;
       return `<label class="fc-category"><input type="checkbox" data-fc-category="${id}" ${chosen.includes(id)?'checked':''}><span>${esc(labels[id]||id)}<small>${available} available / ${all.length} prepared</small></span></label>`;};
     this.root.querySelector('#fc-content').innerHTML=`<section class="card fc-settings"><h2>Material to include</h2><p>The lesson limit and categories work together. Turning a category off pauses its cards without deleting their history.</p>
       <label class="fc-setting"><span>Lesson limit<small>Follow your course automatically, or choose a limit.</small></span><select data-fc-setting="throughLesson">${option('auto',`Follow my progress (Lesson ${this.data.reached})`,s.throughLesson??'auto')}${Array.from({length:24},(_,i)=>option(i+1,`Through Lesson ${i+1}${i>=12?' (planned)':''}`,s.throughLesson)).join('')}${option(99,'Full library — all future topics',s.throughLesson)}</select></label>
       ${(s.throughLesson??0)>12?'<p class="fc-notice">This includes material beyond the published lessons. Future lesson assignments may change as the course is written.</p>':''}
+      <label class="fc-setting"><span>Add categories from later lessons automatically<small>Your starter set grows as you progress. Categories you switch off stay off.</small></span><input type="checkbox" data-fc-setting="autoAddCategories" ${s.autoAddCategories||s.categories===null?'checked':''}></label>
       <fieldset class="fc-song-options"><legend>Optional song theory</legend>${[['fur-elise','Für Elise'],['journey',"Don’t Stop Believin’"]].map(([id,name])=>`<label><input type="checkbox" data-fc-pack="${id}" ${s.songPacks.includes(id)?'checked':''}> ${name}</label>`).join('')}<p class="fine">Adds these songs’ theory regardless of lesson level. Category choices still apply.</p></fieldset>
       <div class="fc-actions"><button class="button small outline" data-fc="all-categories">Select all categories</button><button class="button small outline" data-fc="no-categories">Clear categories</button><button class="button small outline" data-fc="notes-only">Staff notes only</button></div>
       ${groups.map(([name,ids])=>`<fieldset class="fc-category-group"><legend>${name}</legend><div class="fc-category-grid">${ids.filter(id=>this.data.categories.includes(id)).map(categoryRow).join('')}</div></fieldset>`).join('')}
@@ -155,14 +156,14 @@ export class FlashcardReview {
     else if(action==='reveal'&&this.phase==='question'){if(this.card.kind==='note')this.save({outcome:'reveal'});else{this.phase='revealed';this.renderQuestion();}}
     else if(action==='retry')this.save(null,true);
     else if(action==='midi'){try{await this.midi.connect();}catch(error){this.notice(error.message||'MIDI permission was not granted. You can still type answers.',true);}}
-    else if(action==='all-categories')this.setSettings({categories:null});
-    else if(action==='no-categories')this.setSettings({categories:[]});
-    else if(action==='notes-only')this.setSettings({categories:['treble-notes','bass-notes']});
+    else if(action==='all-categories')this.setSettings({categories:null,autoAddCategories:true});
+    else if(action==='no-categories')this.setSettings({categories:[],autoAddCategories:false});
+    else if(action==='notes-only')this.setSettings({categories:['treble-notes','bass-notes'],autoAddCategories:false});
   }
   onChange(e) {
     const t=e.target,s=this.data.settings,key=t.dataset.fcSetting;
-    if(key){let value=t.value;if(key==='throughLesson')value=value==='auto'?null:Number(value);if(['newPerDay','noteSeconds'].includes(key))value=Number(value);this.setSettings({[key]:value});}
-    if(t.dataset.fcCategory){const current=s.categories??this.data.categories;this.setSettings({categories:t.checked?[...new Set([...current,t.dataset.fcCategory])]:current.filter(id=>id!==t.dataset.fcCategory)});}
+    if(key){let value=t.type==='checkbox'?t.checked:t.value;if(key==='throughLesson')value=value==='auto'?null:Number(value);if(['newPerDay','noteSeconds'].includes(key))value=Number(value);this.setSettings({[key]:value});}
+    if(t.dataset.fcCategory){const current=this.data.selectedCategories??s.categories??this.data.categories;this.setSettings({categories:t.checked?[...new Set([...current,t.dataset.fcCategory])]:current.filter(id=>id!==t.dataset.fcCategory)});}
     if(t.dataset.fcPack)this.setSettings({songPacks:t.checked?[...s.songPacks,t.dataset.fcPack]:s.songPacks.filter(id=>id!==t.dataset.fcPack)});
     if(t.id==='fc-midi-device')this.midi.select(t.value);
   }

@@ -46,7 +46,7 @@ Writes are serialized and use a temporary file followed by an atomic rename. A f
 
 ## Theory flashcards and lesson notation
 
-The **Flashcards** page now supports studying in the app, with FSRS spaced repetition and locally saved reviews. The library contains 582 cards; the default lesson filter includes 70 through Lesson 6. **Deck settings** lets you combine categories, choose directions, change the lesson limit, set a daily new-card limit, and adjust the staff-note timer. Removing a category keeps its review history. Reverse cards have independent schedules and are kept on different days.
+The **Flashcards** page now supports studying in the app, with FSRS spaced repetition and locally saved reviews. The library contains 582 cards; the default lesson filter includes 70 through Lesson 6. **Deck settings** lets you combine categories, choose directions, change the lesson limit, set a daily new-card limit, and adjust the staff-note timer. Enable **Add categories from later lessons automatically** to grow a starter selection as you progress. Categories you explicitly switch off stay off. Removing a category keeps its review history. Reverse cards have independent schedules and are kept on different days.
 
 Staff-note questions accept a typed note and octave, an on-screen piano key, or a connected MIDI keyboard. Correct answers are Good; wrong notes and timeouts are Again. Other facts use self-ratings after revealing the answer. MIDI handling has simulated browser coverage; physical hardware still needs checking with the learner's device. See [the reviewer documentation](docs/flashcards.md).
 

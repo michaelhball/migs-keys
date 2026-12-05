@@ -93,3 +93,34 @@ test('MIDI checks note-on messages, ignores release/controls, handles devices an
     assert.match(answerPiano('bass'),/data-answer-midi="41"/);assert.match(answerPiano('treble'),/data-answer-midi="81"/);
   }finally{if(prior)Object.defineProperty(globalThis,'navigator',prior);else delete globalThis.navigator;}
 });
+
+test('starter categories grow with later lessons; explicit exclusions and existing reviews survive restart',async t=>{
+  const {service,progress,build}=await fixture(t);
+  const starter=['treble-notes','bass-notes','staff-basics','clefs','duration','rests','meter'];
+  let d=await service.settings({categories:starter,autoAddCategories:true});
+  assert.equal(d.settings.autoCategoriesFrom,6);assert.equal(d.stats.selected,45);
+  assert.equal(d.selectedCategories.includes('scales'),false);assert.equal(d.selectedCategories.includes('chords'),false);
+  const first=d.cards.find(c=>c.id===d.queue[0]),attempt=await service.start(first.id);
+  await service.review(first.kind==='note'?{attemptId:attempt.attemptId,answer:{kind:'midi',value:first.noteMidi}}:{attemptId:attempt.attemptId,grade:'good'});
+  const original=await service.snapshot();
+  progress.activeLesson=7;d=await service.overview();assert.ok(d.selectedCategories.includes('scales'));assert.equal(d.selectedCategories.includes('chords'),false);
+  progress.activeLesson=8;d=await service.overview();assert.ok(d.selectedCategories.includes('chords'));assert.equal(d.stats.newToday,1);
+  // Unchecking an automatically added topic must override automatic selection.
+  d=await service.settings({categories:d.selectedCategories.filter(id=>id!=='chords')});assert.equal(d.selectedCategories.includes('chords'),false);
+  progress.activeLesson=12;const restarted=build();d=await restarted.overview();
+  assert.equal(d.selectedCategories.includes('chords'),false);assert.ok(d.selectedCategories.includes('keys'));
+  assert.deepEqual((await restarted.snapshot()).cards,original.cards);assert.deepEqual((await restarted.snapshot()).reviews,original.reviews);
+  // Re-enabling a topic removes its exclusion.
+  d=await restarted.settings({categories:[...d.selectedCategories,'chords']});assert.ok(d.selectedCategories.includes('chords'));assert.equal(d.settings.excludedCategories.includes('chords'),false);
+  // Turning automatic mode off freezes the selected topics.
+  const selected=d.selectedCategories;d=await restarted.settings({autoAddCategories:false});assert.deepEqual(d.selectedCategories,selected);
+  d=await restarted.settings({throughLesson:24});assert.deepEqual(d.selectedCategories,selected);
+  await assert.rejects(service.settings({autoAddCategories:'yes'}),{status:400});
+  await assert.rejects(service.settings({autoCategoriesFrom:0}),{status:400});
+});
+
+test('disabling automatic categories from an all-category deck preserves only currently available topics',async t=>{
+  const {service,progress}=await fixture(t);let d=await service.settings({autoAddCategories:false});
+  assert.ok(Array.isArray(d.settings.categories));assert.equal(d.selectedCategories.includes('scales'),false);
+  progress.activeLesson=7;d=await service.overview();assert.equal(d.selectedCategories.includes('scales'),false);
+});

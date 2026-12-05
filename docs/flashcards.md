@@ -6,7 +6,9 @@ Open **Flashcards** in Migs Keys. This reviewer uses the same original facts and
 
 **Deck settings** follows the category-and-direction approach in Bunny Geo. The default lesson limit follows the highest active/completed published lesson, capped at Lesson 12 while later lessons are being written. It includes earlier lessons as well as the current one. A manual limit and the full library are explicit alternatives.
 
-Check any combination of categories: treble staff notes, bass staff notes, staff basics, clefs, note values, rests, rhythm, keys, chords, expression, and later theory. Counts show how many cards are available under the chosen lesson limit and how many are prepared overall. Zero available means the category will enter when the lesson limit reaches its material. Unchecking a category excludes both its new and scheduled cards, but preserves all schedules and history. Re-enabling it restores the due cards. A saved empty category list intentionally means no cards; Select all restores the full set.
+**Add categories from later lessons automatically** grows a chosen starter set as later lessons introduce material in other categories. The app remembers the lesson where automatic progression began. The original starter set stays selected; categories with newly introduced course facts join as the lesson limit advances. Manual exclusions override this, so unchecking a category keeps it off. Turning automatic progression off freezes the current available selection. Clear categories and Staff notes only disable automatic additions; Select all enables all categories, still subject to the lesson limit. The current learner’s starter set begins at Lesson 6.
+
+Check any combination of categories: treble staff notes, bass staff notes, staff basics, clefs, note values, rests, rhythm, keys, chords, expression, and later theory. Counts show how many cards are available under the chosen lesson limit and how many are prepared overall. Zero available means the category has no material within the current lesson limit. A checked category, or one included by automatic progression, can enter when that limit reaches its material. Unchecking a category excludes both its new and scheduled cards, but preserves all schedules and history. Re-enabling it restores the due cards. A saved empty category list intentionally means no cards; Select all restores the full set.
 
 Question direction is a separate choice. Forward and reverse cards use independent IDs and schedules. Once one direction of a fact is reviewed, its sibling stays out for the rest of that Europe/Berlin study day. New-card selection is shuffled deterministically each day, across both directions, with one direction of each fact admitted at a time.
 
@@ -56,7 +58,7 @@ The server accepts only its loopback host and checks the local origin for writes
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/flashcards` | Catalogue, saved settings, selected queue IDs, counts, recent history |
-| PUT | `/api/flashcards/settings` | Partial update of lesson limit, category IDs, directions, daily limit, timer, input mode, optional song packs |
+| PUT | `/api/flashcards/settings` | Partial update of lesson limit, category IDs, automatic category progression, directions, daily limit, timer, input mode, optional song packs |
 | POST | `/api/flashcards/start` | Start an eligible `cardId`; returns attempt ID, deadline seconds and rating interval previews |
 | POST | `/api/flashcards/review` | Submit an attempt exactly once; returns result and next due time |
 | GET | `/api/export` | Backup including flashcards and the rest of the course progress |
@@ -67,4 +69,4 @@ A note answer has `answer: {kind: "name", value: "F4"}` or `answer: {kind: "midi
 
 `npm test` covers lesson/category boundaries, all card identities and staff pitch mappings, FSRS learning and lapse transitions, exact octave checks, timers, sibling separation, daily limits, retry safety, concurrent reviews, saved settings, restart persistence and MIDI lifecycle.
 
-`node scripts/check-flashcard-ui.mjs` runs headless Chrome against a temporary server and isolated review files. It checks typed answers, the on-screen piano, real countdown expiry, simulated MIDI events, self-rating, saved categories, browsing, export, route cleanup and small-screen layout. It prints a temporary screenshot folder. These tests never write the learner's review data.
+`node scripts/check-flashcard-ui.mjs` runs headless Chrome against a temporary server and isolated review files. It checks typed answers, the on-screen piano, real countdown expiry, simulated MIDI events, self-rating, saved categories, browsing, export, route cleanup and small-screen layout. It prints a temporary screenshot folder. They also check that advancing lessons selects new categories while preserving manual exclusions. These tests never write the learner's review data.
