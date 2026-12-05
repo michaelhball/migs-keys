@@ -78,7 +78,7 @@ test('course, journal, drafts, checkpoints and settings survive a server restart
   assert.equal((await fetch(server.url + '/')).status, 200);
   const nativeCards=await request('/api/flashcards');
   assert.equal(nativeCards.data.stats.selected,15);
-  assert.equal(nativeCards.data.stats.total,582);
+  assert.equal(nativeCards.data.stats.total,586);
   assert.equal((await request('/api/flashcards/settings','PUT',{newPerDay:-1})).status,400);
   assert.equal((await request('/api/flashcards/start','POST',{cardId:'missing'})).status,409);
   const attempt=await request('/api/flashcards/start','POST',{cardId:nativeCards.data.queue[0]});

@@ -35,7 +35,7 @@ for id,n in byid.items():
 for id in ['neapolitan','triad-formula-diminished','cadence-authentic','degree-2','enharmonic','triad-figure-first-inversion']:
  assert byid[id]['lesson']>12,(id,byid[id]['lesson'])
 first6=[n for n in notes if n['pack']=='course' and n['lesson']<=6]
-assert len(first6)==44 and sum(1+bool(n['reverse']) for n in first6)==70
+assert len(first6)==46 and sum(1+bool(n['reverse']) for n in first6)==74
 course=json.loads((root/'content/course.json').read_text())
 for lesson in course['lessons']:
  if lesson.get('file'):assert (root/'content/lessons'/lesson['file']).is_file()

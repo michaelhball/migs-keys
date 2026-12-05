@@ -26,6 +26,9 @@ with tempfile.TemporaryDirectory(prefix='migs-anki-test-') as temporary:
     # Corrections to a fact preserve GUID and progress, even when text changes.
     from anki.import_export_pb2 import ImportAnkiPackageOptions
     old=collection.get_note(collection.get_card(ids[0]).nid);original=old['Answer'];old['Answer']='Temporary test edit';collection.update_note(old)
+    # Anki treats equal note modification seconds as duplicates even with Always.
+    # Make the temporary edit distinctly newer without depending on wall-clock timing.
+    collection.db.execute('update notes set mod = mod + 1 where id = ?',old.id)
     options=ImportAnkiPackageOptions(update_notes=1)
     collection.import_anki_package(ImportAnkiPackageRequest(package_path=str(folder/'decks'/second['file']),options=options))
     assert collection.get_note(old.id)['Answer']==original

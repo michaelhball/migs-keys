@@ -27,7 +27,8 @@ diagram('staff','s1',clef='none');diagram('treble-clef','s1')
 add('staff-lines',2,'How many horizontal lines are in one standard staff?'+img('staff'),'Five.',topic='staff')
 add('staff-spaces',2,'How many spaces lie <b>between</b> the five staff lines?'+img('staff'),'Four.',topic='staff')
 add('staff-count-direction',2,'When naming a staff line or space by number, where do you start?','At the bottom.',topic='staff')
-add('treble-clef-name',2,'Name this clef.'+img('treble-clef'),'Treble clef, also called the G clef.','What does the treble (G) clef look like?',img('treble-clef'),'Its curl identifies G4 on the second line from the bottom.','clefs')
+add('treble-clef-name',2,'Name this clef.'+img('treble-clef'),'Treble clef.','What does the treble clef look like?',img('treble-clef'),'Its curl identifies G4 on the second line from the bottom.','clefs')
+add('treble-clef-alias',2,'The treble clef is also named after a letter. What is that name?','G clef.','Which clef is also called the G clef?','Treble clef.',topic='clefs')
 add('treble-anchor',2,'Which pitch does the treble clef curl identify?','G4, on the second line from the bottom.',topic='clefs')
 add('ledger-line',2,'What is a ledger line?','A short extra staff line for notes above or below the staff.','What is the short extra line through middle C below the treble staff called?','A ledger line.',topic='staff')
 for name,ly,loc in [('C4',"c'",'the first ledger line below the staff'),('D4',"d'",'the space just below the bottom staff line'),('E4',"e'",'the bottom staff line')]:position(name,ly,'treble',loc,2)
@@ -46,7 +47,8 @@ add('half-rest-shape',3,'What kind of rest is this?'+img('half-rest'),'Half rest
 add('held-note',3,'A half note begins on beat 3 in 4/4. Do you strike it again on beat 4?','No. Hold it through beat 4, then release as the next bar begins.',topic='duration',reference='11')
 # Lesson 4: bass clef, in the range actually played.
 diagram('bass-clef','s1',clef='bass')
-add('bass-clef-name',4,'Name this clef.'+img('bass-clef'),'Bass clef, also called the F clef.','What does the bass (F) clef look like?',img('bass-clef'),'The dots surround F3 on the fourth line from the bottom.','clefs')
+add('bass-clef-name',4,'Name this clef.'+img('bass-clef'),'Bass clef.','What does the bass clef look like?',img('bass-clef'),'The dots surround F3 on the fourth line from the bottom.','clefs')
+add('bass-clef-alias',4,'The bass clef is also named after a letter. What is that name?','F clef.','Which clef is also called the F clef?','Bass clef.',topic='clefs')
 add('bass-anchor',4,'Which pitch lies on the bass-staff line between the two clef dots?','F3, on the fourth line from the bottom (second from the top).',topic='clefs')
 for name,ly,loc in [('C3','c','the second space from the bottom'),('D3','d','the middle line'),('E3','e','the third space from the bottom')]:position(name,ly,'bass',loc,4)
 add('c3-c4',4,'How is C3 related to middle C (C4)?','C3 is one octave lower, to the left on the keyboard.',topic='keyboard')
@@ -102,6 +104,8 @@ for note in notes:
     elif note['topic']=='fingers':note['source']='https://billspianopages.com/beginners'
 import runpy
 runpy.run_path(str(ROOT/'scripts/anki-future.py'),init_globals={'notes':notes,'images':images,'add':add,'img':img,'diagram':diagram,'position':position})
+for note in notes:
+    if note['id'] in ['treble-clef-alias','bass-clef-alias']:note['reviewGroup']=note['id'].replace('-alias','-name')
 assert len({n['id'] for n in notes})==len(notes)
 (ROOT/'content/anki/notes.json').write_text(json.dumps(notes,ensure_ascii=False,indent=2)+'\n')
 (ROOT/'content/anki/images.json').write_text(json.dumps(images,ensure_ascii=False,indent=2)+'\n')

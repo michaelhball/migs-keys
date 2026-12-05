@@ -1,3 +1,4 @@
+import {matchesTheoryAnswer} from './public/flashcard-input.js';
 import {createEmptyCard, fsrs} from 'ts-fsrs';
 import {readFile, writeFile, mkdir, rename, copyFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -12,11 +13,11 @@ export function parsePitch(value) {
   const match=String(value).trim().toUpperCase().replaceAll('♯','#').replaceAll('♭','B').match(/^([A-G])([#B]?)([0-8])$/);
   return match ? 12*(Number(match[3])+1)+pitchClasses[match[1]]+(match[2]==='#'?1:match[2]==='B'?-1:0) : null;
 }
-export function makeCards(notes) {
+export function makeCards(notes,answers={}) {
   return notes.flatMap(note=>['forward',...(note.reverse?['reverse']:[])].map(direction=>{
     const pitch=note.id.match(/^(treble|bass)-([a-g][2-5])$/);
     const exactNote=direction==='forward'&&!!pitch;
-    return {id:`${note.id}:${direction}`,factId:note.id,direction,lesson:note.lesson,alsoLesson:note.alsoLesson,pack:note.pack,topic:note.topic,
+    return {id:`${note.id}:${direction}`,factId:note.reviewGroup||note.id,direction,acceptedAnswers:answers[`${note.id}:${direction}`]||[],lesson:note.lesson,alsoLesson:note.alsoLesson,pack:note.pack,topic:note.topic,
       front:direction==='forward'?(exactNote?note.front.replace('include the octave if you know it','include the octave, e.g. F4'):note.front):note.reverse,
       back:direction==='forward'?note.back:note.reverseAnswer,extra:note.extra,source:note.source,
       category:pitch?pitch[1]+'-notes':note.topic==='staff'?'staff-basics':note.topic,clef:pitch?.[1]||null,noteName:pitch?.[2].toUpperCase()||null,noteMidi:pitch?parsePitch(pitch[2]):null,kind:exactNote?'note':'recall'};
@@ -77,8 +78,8 @@ export function reviewStore(directory) {
       await rename(temporary,file);return result;});writing=job.catch(()=>{});return job;}
   };
 }
-export function flashcardService({directory,notes,progress,now=Date.now}) {
-  const cards=makeCards(notes),byId=new Map(cards.map(c=>[c.id,c])),store=reviewStore(directory),attempts=new Map();
+export function flashcardService({directory,notes,answers={},progress,now=Date.now}) {
+  const cards=makeCards(notes,answers),byId=new Map(cards.map(c=>[c.id,c])),store=reviewStore(directory),attempts=new Map();
   const categories=[...new Set(cards.map(c=>c.category))].sort();
   const reject=(status,message)=>{throw Object.assign(Error(message),{status});};
   const overview=async()=>{const [state,p]=await Promise.all([store.read(),progress()]),reached=reachedLesson(p),time=now();
@@ -125,7 +126,7 @@ export function flashcardService({directory,notes,progress,now=Date.now}) {
     const card=byId.get(attempt.cardId),old=s.cards[card.id],time=now();
     if((old?.lastAttempt||null)!==attempt.revision)reject(409,'This card has already been reviewed in another tab. Refresh the queue.');
     if(s.reviews.some(r=>r.day===reviewDay(time)&&r.factId===card.factId&&r.cardId!==card.id))reject(409,'The other direction of this fact was reviewed today. This card will return another day.');
-    let grade=data.grade,outcome='self-rated',answer=null,spellingCorrect=true;
+    let grade=data.grade,outcome='self-rated',answer=null,answerText=null,textMatch=null,spellingCorrect=true;
     const elapsed=Math.max(0,time-attempt.started);
     if(card.kind==='note') {
       if(data.answer?.kind==='midi') {
@@ -138,8 +139,14 @@ export function flashcardService({directory,notes,progress,now=Date.now}) {
       const timedOut=data.outcome==='timeout'||(attempt.seconds>0&&elapsed>=attempt.seconds*1000);
       outcome=timedOut?'timeout':answer===null?'revealed':answer===card.noteMidi&&spellingCorrect?'correct':'incorrect';
       grade=outcome==='correct'?'good':'again';
-    } else if(!['again','hard','good','easy'].includes(grade))reject(400,'Choose Again, Hard, Good or Easy.');
-    const result={attemptId:data.attemptId,cardId:card.id,factId:card.factId,at:time,day:reviewDay(time),wasNew:!old,grade,outcome,answer,elapsedMs:elapsed};
+    } else {
+      if(!['again','hard','good','easy'].includes(grade))reject(400,'Choose Again, Hard, Good or Easy.');
+      if(data.answer!==undefined) {
+        if(data.answer?.kind!=='text'||typeof data.answer.value!=='string'||data.answer.value.length>2000)reject(400,'Write an answer of up to 2000 characters.');
+        answerText=data.answer.value.trim();textMatch=matchesTheoryAnswer(answerText,card.acceptedAnswers);
+      }
+    }
+    const result={attemptId:data.attemptId,cardId:card.id,factId:card.factId,at:time,day:reviewDay(time),wasNew:!old,grade,outcome,answer,answerText,textMatch,elapsedMs:elapsed};
     s.cards[card.id]={...schedule(old,grade,time),lastAttempt:data.attemptId};result.due=s.cards[card.id].due;s.reviews.push(result);return result;
   });
   return {overview,settings,start,review,snapshot:()=>store.read(),async route({req,url,body,reply}){

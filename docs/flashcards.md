@@ -19,11 +19,13 @@ The default is 10 new cards per day across all categories, including categories 
 - **Staff note → name:** enter the English letter and scientific octave, e.g. F4. Naming checks spelling and octave; typing an enharmonic equivalent does not count as naming the printed note.
 - **Staff note → keyboard:** select a key on the on-screen piano or play it on the connected MIDI keyboard. The actual MIDI pitch, including octave, must match. Middle C is MIDI 60 = C4.
 - **Reverse staff cards:** picture or draw the requested note on the named staff, then reveal the diagram and grade your recall.
-- **Other theory:** think or say the answer, reveal it, then use Again, Hard, Good or Easy.
+- **Other theory:** type your answer, then check or compare it and use Again, Hard, Good or Easy. Short factual questions recognize explicitly authored answer variants, ignoring case and punctuation. Longer responses are compared by the learner; an unmatched wording is not automatically judged wrong. Written answers and match results are saved with the review. Diagram/drawing prompts also offer a text field for describing the answer, with Show answer available for mental recall.
 
 Forward staff-note identification has an adjustable timer (default 5 seconds; Off is available). Correct answers are recorded as Good. Wrong notes, timeouts and giving up are recorded as Again. Other cards are untimed. Notation images preload before the attempt starts. Hiding the tab pauses an unanswered question; resuming starts a new attempt without a penalty for the interrupted attempt. Leaving the page abandons an unanswered attempt. Completed reviews are saved immediately, before the next card.
 
 The server checks note answers and the elapsed deadline. It does not depend on the visual countdown alone. An attempt can be saved only once, including retries after a server restart. Concurrent stale attempts cannot overwrite a newer review. If a save fails, the answer remains available for an explicit retry. The interface does not silently advance after a failed save.
+
+Clef identification and alternative names are separate facts: “Name this clef” accepts treble clef or G clef, while “The treble clef is also named after a letter” asks specifically for G clef. Equivalent cards cover bass/F clef. The native reviewer keeps identification and alias cards in the same sibling group, so they do not reveal each other during one day. Their card IDs and schedules remain separate. Existing card IDs are preserved.
 
 ## MIDI
 
@@ -40,6 +42,7 @@ The server uses the pinned **ts-fsrs 5.4.2** dependency with its default FSRS-6 
 [FSRS implementation](https://github.com/open-spaced-repetition/ts-fsrs)
 
 - `content/anki/notes.json`: authored facts; each produces a forward card and, where provided, a separate reverse card.
+- `content/anki/answers.json`: curated accepted variants for short factual answers; not a keyword-based semantic grader.
 - `content/anki/media/`: original notation images, served through the existing media allowlist.
 - `flashcards.mjs`: filtering, queues, timing/answer validation, FSRS and persistence.
 - `public/flashcards.js`: study, category settings and browsing.
@@ -63,7 +66,7 @@ The server accepts only its loopback host and checks the local origin for writes
 | POST | `/api/flashcards/review` | Submit an attempt exactly once; returns result and next due time |
 | GET | `/api/export` | Backup including flashcards and the rest of the course progress |
 
-A note answer has `answer: {kind: "name", value: "F4"}` or `answer: {kind: "midi", value: 65}`. Giving up uses `outcome: "reveal"`; a timer expiry uses `outcome: "timeout"`. Recall cards use `grade: "again" | "hard" | "good" | "easy"`. All review submissions include `attemptId` from start. A retry sends the same attempt ID.
+A note answer has `answer: {kind: "name", value: "F4"}` or `answer: {kind: "midi", value: 65}`. Giving up uses `outcome: "reveal"`; a timer expiry uses `outcome: "timeout"`. Recall cards can include `answer: {kind: "text", value: "Treble clef"}` and use `grade: "again" | "hard" | "good" | "easy"`. All review submissions include `attemptId` from start. A retry sends the same attempt ID.
 
 ## Checks
 

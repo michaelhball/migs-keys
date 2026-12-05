@@ -1,0 +1,427 @@
+{
+  "finger-1:forward": [
+    "thumb"
+  ],
+  "finger-1:reverse": [
+    "1",
+    "one"
+  ],
+  "finger-2:forward": [
+    "index",
+    "index finger",
+    "pointer",
+    "pointer finger"
+  ],
+  "finger-2:reverse": [
+    "2",
+    "two"
+  ],
+  "finger-3:forward": [
+    "middle",
+    "middle finger"
+  ],
+  "finger-3:reverse": [
+    "3",
+    "three"
+  ],
+  "finger-4:forward": [
+    "ring",
+    "ring finger"
+  ],
+  "finger-4:reverse": [
+    "4",
+    "four"
+  ],
+  "finger-5:forward": [
+    "little",
+    "little finger",
+    "pinky",
+    "pinky finger"
+  ],
+  "finger-5:reverse": [
+    "5",
+    "five"
+  ],
+  "find-c:reverse": [
+    "C"
+  ],
+  "keyboard-higher:forward": [
+    "right",
+    "to the right",
+    "towards the right"
+  ],
+  "alphabet-cycle:forward": [
+    "A"
+  ],
+  "bpm:forward": [
+    "beats per minute"
+  ],
+  "staff-lines:forward": [
+    "5",
+    "five",
+    "5 lines",
+    "five lines"
+  ],
+  "staff-spaces:forward": [
+    "4",
+    "four",
+    "4 spaces",
+    "four spaces"
+  ],
+  "staff-count-direction:forward": [
+    "bottom",
+    "at the bottom",
+    "from the bottom",
+    "bottom up",
+    "bottom to top"
+  ],
+  "treble-clef-name:forward": [
+    "treble",
+    "treble clef",
+    "G clef",
+    "treble clef G clef"
+  ],
+  "bass-clef-name:forward": [
+    "bass",
+    "bass clef",
+    "F clef",
+    "bass clef F clef"
+  ],
+  "treble-clef-alias:forward": [
+    "G",
+    "G clef"
+  ],
+  "treble-clef-alias:reverse": [
+    "treble",
+    "treble clef"
+  ],
+  "bass-clef-alias:forward": [
+    "F",
+    "F clef"
+  ],
+  "bass-clef-alias:reverse": [
+    "bass",
+    "bass clef"
+  ],
+  "treble-anchor:forward": [
+    "G4",
+    "G 4"
+  ],
+  "bass-anchor:forward": [
+    "F3",
+    "F 3"
+  ],
+  "ledger-line:reverse": [
+    "ledger line",
+    "a ledger line",
+    "leger line",
+    "a leger line"
+  ],
+  "notehead-pitch:forward": [
+    "notehead",
+    "note head",
+    "the notehead",
+    "the note head"
+  ],
+  "quarter-note-shape:forward": [
+    "quarter note",
+    "crotchet",
+    "a quarter note",
+    "a crotchet"
+  ],
+  "quarter-rest-shape:forward": [
+    "quarter rest",
+    "crotchet rest",
+    "a quarter rest",
+    "a crotchet rest"
+  ],
+  "half-note-shape:forward": [
+    "half note",
+    "minim",
+    "a half note",
+    "a minim"
+  ],
+  "half-rest-shape:forward": [
+    "half rest",
+    "minim rest",
+    "a half rest",
+    "a minim rest"
+  ],
+  "whole-rest-shape:forward": [
+    "whole rest",
+    "semibreve rest",
+    "a whole rest",
+    "a semibreve rest"
+  ],
+  "eighth-note-shape:forward": [
+    "eighth note",
+    "quaver",
+    "a eighth note",
+    "a quaver"
+  ],
+  "eighth-rest-shape:forward": [
+    "eighth rest",
+    "quaver rest",
+    "a eighth rest",
+    "a quaver rest"
+  ],
+  "sixteenth-note-shape:forward": [
+    "sixteenth note",
+    "semiquaver",
+    "a sixteenth note",
+    "a semiquaver"
+  ],
+  "sixteenth-rest-shape:forward": [
+    "sixteenth rest",
+    "semiquaver rest",
+    "a sixteenth rest",
+    "a semiquaver rest"
+  ],
+  "quarter-duration:forward": [
+    "1",
+    "one",
+    "1 beat",
+    "one beat"
+  ],
+  "44-bar:forward": [
+    "4 quarter notes",
+    "four quarter notes",
+    "4 beats",
+    "four beats",
+    "one whole note",
+    "1 whole note"
+  ],
+  "44-lower-number:forward": [
+    "quarter note",
+    "quarter notes",
+    "quarter note units",
+    "crotchet",
+    "crotchets"
+  ],
+  "44-lower-number:reverse": [
+    "4",
+    "four"
+  ],
+  "half-note-duration:forward": [
+    "2",
+    "two",
+    "2 beats",
+    "two beats"
+  ],
+  "half-note-duration:reverse": [
+    "half note",
+    "minim",
+    "a half note",
+    "a minim"
+  ],
+  "held-note:forward": [
+    "no",
+    "no hold it",
+    "no keep holding"
+  ],
+  "independent-rest:forward": [
+    "no"
+  ],
+  "step-shape:forward": [
+    "step",
+    "a step",
+    "by step"
+  ],
+  "skip-shape:forward": [
+    "skip",
+    "a skip",
+    "by skip"
+  ],
+  "c-major-broken:forward": [
+    "C E G",
+    "CEG",
+    "C E and G"
+  ],
+  "c-major-broken:reverse": [
+    "C",
+    "C major",
+    "C major chord"
+  ],
+  "eighth-sixteenth-ratio:forward": [
+    "2",
+    "two",
+    "two sixteenth notes",
+    "2 sixteenth notes"
+  ],
+  "quarter-eighth-ratio:forward": [
+    "2",
+    "two",
+    "two eighth notes",
+    "2 eighth notes"
+  ],
+  "dotted-quarter-shape:forward": [
+    "3",
+    "three",
+    "3 eighth notes",
+    "three eighth notes"
+  ],
+  "dotted-quarter-shape:reverse": [
+    "dotted quarter",
+    "dotted quarter note",
+    "dotted crotchet",
+    "a dotted quarter note"
+  ],
+  "whole-tone:forward": [
+    "2",
+    "two",
+    "2 semitones",
+    "two semitones"
+  ],
+  "major-pattern:forward": [
+    "W W H W W W H",
+    "WWHWWWH",
+    "whole whole half whole whole whole half",
+    "T T S T T T S"
+  ],
+  "c-major-scale:forward": [
+    "C D E F G A B C",
+    "CDEFGABC"
+  ],
+  "major-distinct-letters:forward": [
+    "7",
+    "seven",
+    "7 letters",
+    "seven letters"
+  ],
+  "key-signature-c:forward": [
+    "0",
+    "zero",
+    "none",
+    "no sharps or flats",
+    "0 sharps or flats"
+  ],
+  "key-signature-c:reverse": [
+    "C",
+    "C major"
+  ],
+  "key-signature-g:forward": [
+    "1 sharp",
+    "one sharp",
+    "F#",
+    "F sharp"
+  ],
+  "key-signature-g:reverse": [
+    "G",
+    "G major"
+  ],
+  "interval-perfect-5:forward": [
+    "7",
+    "seven",
+    "7 semitones",
+    "seven semitones"
+  ],
+  "triad-c-major:forward": [
+    "C E G",
+    "CEG"
+  ],
+  "triad-c-major:reverse": [
+    "C major",
+    "C major chord",
+    "C"
+  ],
+  "triad-spelling-f:forward": [
+    "F A C",
+    "FAC"
+  ],
+  "triad-spelling-f:reverse": [
+    "F major",
+    "F major chord",
+    "F"
+  ],
+  "triad-spelling-g:forward": [
+    "G B D",
+    "GBD"
+  ],
+  "triad-spelling-g:reverse": [
+    "G major",
+    "G major chord",
+    "G"
+  ],
+  "triad-spelling-a-minor:forward": [
+    "A C E",
+    "ACE"
+  ],
+  "triad-spelling-a-minor:reverse": [
+    "A minor",
+    "A minor chord",
+    "A minor"
+  ],
+  "triad-bass-root-position:forward": [
+    "root",
+    "the root"
+  ],
+  "triad-bass-root-position:reverse": [
+    "root position"
+  ],
+  "triad-bass-first-inversion:forward": [
+    "third",
+    "the third"
+  ],
+  "triad-bass-first-inversion:reverse": [
+    "first inversion"
+  ],
+  "triad-bass-second-inversion:forward": [
+    "fifth",
+    "the fifth"
+  ],
+  "triad-bass-second-inversion:reverse": [
+    "second inversion"
+  ],
+  "visual-chord-c-major:forward": [
+    "C",
+    "C major",
+    "C major chord"
+  ],
+  "visual-keysig-c:forward": [
+    "C",
+    "C major"
+  ],
+  "visual-keysig-g:forward": [
+    "G",
+    "G major"
+  ],
+  "g-natural-reset:forward": [
+    "F#4",
+    "F sharp 4",
+    "F sharp4"
+  ],
+  "chord-root:forward": [
+    "A"
+  ],
+  "transpose-c-g:forward": [
+    "G A B",
+    "GAB"
+  ],
+  "poco-moto:reverse": [
+    "poco moto"
+  ],
+  "sharp:reverse": [
+    "sharp",
+    "a sharp",
+    "#"
+  ],
+  "flat-sign:reverse": [
+    "flat",
+    "a flat",
+    "b"
+  ],
+  "natural-sign:reverse": [
+    "natural",
+    "a natural",
+    "natural sign"
+  ],
+  "pp:forward": [
+    "pianissimo",
+    "very soft",
+    "very softly",
+    "pianissimo very soft"
+  ],
+  "pp:reverse": [
+    "pp"
+  ]
+}

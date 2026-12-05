@@ -16,7 +16,7 @@ let writing = Promise.resolve();
 
 async function jsonFile(file) { return JSON.parse(await readFile(file, 'utf8')); }
 async function course() { return jsonFile(path.join(ROOT, 'content', 'course.json')); }
-const flashcards=flashcardService({directory:DATA,notes:await jsonFile(path.join(ROOT,'content/anki/notes.json')),progress:state});
+const flashcards=flashcardService({directory:DATA,notes:await jsonFile(path.join(ROOT,'content/anki/notes.json')),answers:await jsonFile(path.join(ROOT,'content/anki/answers.json')),progress:state});
 const {catalogue: songs, content: songContent, filePath: songFile} = songLibrary(ROOT, DATA);
 async function state() {
   try { const saved = await jsonFile(STATE); return { ...emptyState(), ...saved, settings: { ...emptyState().settings, ...saved.settings } }; }

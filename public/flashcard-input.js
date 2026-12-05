@@ -35,3 +35,15 @@ export class FlashcardMidi {
   }
   destroy(){this.disposed=true;this.input?.removeEventListener('midimessage',this.message);this.access?.removeEventListener('statechange',this.changed);this.held.clear();}
 }
+
+// Only formatting is normalized. Different wording is compared by the learner;
+// do not silently accept a partial explanation by matching a few keywords.
+export function normalizeTheoryAnswer(text) {
+  return String(text).normalize('NFKC').toLowerCase().replaceAll('♯','#').replaceAll('♭','b').replaceAll('♮','natural')
+    .replace(/[‐‑‒–—-]/g,' ').replace(/[.,;:!?()[\]]/g,' ').replace(/\s+/g,' ').trim();
+}
+export function matchesTheoryAnswer(text,accepted=[]) {
+  if(!accepted.length||!String(text).trim())return null;
+  const normalized=normalizeTheoryAnswer(text);
+  return accepted.some(value=>normalizeTheoryAnswer(value)===normalized);
+}

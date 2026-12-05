@@ -1,5 +1,5 @@
 import {escapeHtml as esc} from './markdown.js';
-import {answerPiano, FlashcardMidi, midiName} from './flashcard-input.js';
+import {answerPiano, FlashcardMidi, midiName, matchesTheoryAnswer} from './flashcard-input.js';
 
 const labels={'treble-notes':'Treble staff notes','bass-notes':'Bass staff notes','staff-basics':'Staff lines and spaces',fingers:'Finger numbers',keyboard:'Keyboard layout',rhythm:'Rhythm',clefs:'Clefs',duration:'Note values',meter:'Time signatures',rests:'Rests',coordination:'Hand coordination',intervals:'Intervals',chords:'Chords','song-theory':'Song markings',accidentals:'Sharps, flats and naturals',scales:'Scales',keys:'Keys and key signatures','scale-degrees':'Scale degrees',inversions:'Chord inversions',harmony:'Harmony',progressions:'Chord progressions',expression:'Dynamics and expression',phrasing:'Phrasing',cadences:'Cadences',sevenths:'Seventh chords','voice-leading':'Voice leading',blues:'Blues',swing:'Swing',improvisation:'Improvisation',jazz:'Jazz','lead-sheets':'Lead sheets',navigation:'Score directions',accompaniment:'Accompaniment','nonchord-tones':'Non-chord tones',neapolitan:'Neapolitan chords',synth:'Synthesizers',transposition:'Transposition',analysis:'Analysis'};
 const groups=[['Reading and keyboard',['treble-notes','bass-notes','staff-basics','clefs','keyboard','fingers','coordination']],['Rhythm',['duration','rests','rhythm','meter']],['Scales and harmony',['accidentals','keys','scales','scale-degrees','intervals','chords','inversions','harmony','progressions','transposition']],['Playing and expression',['expression','phrasing','navigation','song-theory','accompaniment']],['Later topics',['cadences','sevenths','voice-leading','blues','swing','improvisation','jazz','lead-sheets','nonchord-tones','neapolitan','synth','analysis']]];
@@ -14,7 +14,7 @@ export class FlashcardReview {
     this.root=root;this.api=api;this.dead=false;this.tab='study';this.phase='idle';this.generation=0;this.completed=0;
     this.click=e=>this.onClick(e).catch(error=>this.notice(error.message,true));this.change=e=>this.onChange(e);this.submit=e=>this.onSubmit(e);
     this.key=e=>{const piano=e.target.closest('[data-answer-midi]');if(piano&&['Enter',' '].includes(e.key)){e.preventDefault();piano.dispatchEvent(new MouseEvent('click',{bubbles:true}));}};
-    this.visible=()=>{if(document.hidden&&this.phase==='question'){this.clearTimer();this.generation++;this.phase='paused';this.renderQuestion();}};
+    this.visible=()=>{if(document.hidden&&this.phase==='question'){if(this.card?.kind!=='note')this.writtenAnswer=this.root.querySelector('#fc-theory-answer')?.value||'';this.clearTimer();this.generation++;this.phase='paused';this.renderQuestion();}};
     this.root.addEventListener('click',this.click);this.root.addEventListener('change',this.change);this.root.addEventListener('submit',this.submit);this.root.addEventListener('keydown',this.key);
     document.addEventListener('visibilitychange',this.visible);
     this.midi=new FlashcardMidi({onNote:n=>{if(this.phase==='question'&&this.card?.kind==='note')this.save({answer:{kind:'midi',value:n}});},onStatus:(ports,id)=>{this.midiPorts=ports;this.midiId=id;this.renderMidi();}});
@@ -40,7 +40,7 @@ export class FlashcardReview {
     this.root.querySelector('#fc-content').innerHTML=`<div class="fc-counts"><span><strong>${stats.due}</strong> due</span><span><strong>${stats.newAvailable}</strong> new available today</span><span><strong>${stats.reviewedToday}</strong> reviews today</span></div>
       <section class="card fc-study"><div id="fc-question"></div></section>
       <details class="card fc-midi"><summary>Keyboard input (MIDI)</summary><p>Connect your keyboard, then enable MIDI. For a staff-note question, play one key to answer. The octave is checked. Middle C is MIDI note 60 (C4).</p><div id="fc-midi-controls"></div><p class="fine">MIDI is used only while this page is open. It does not record audio. Typed and on-screen piano answers remain available.</p></details>
-      <details class="card fc-help"><summary>How reviews work</summary><p>New cards are limited to ${this.data.settings.newPerDay} per day. Each direction has its own schedule, and the other direction of a fact stays out until another day. Categories you remove keep their progress.</p><p>Staff-note answers are checked automatically: correct is Good; a wrong note, a revealed answer or a timeout is Again. Other cards use Again, Hard, Good or Easy after you reveal the answer. Only staff-note identification has a timer. Switching away from this browser tab pauses an unanswered question.</p><p class="fine">Scheduling uses FSRS. Short repeats help you learn new or missed cards; successful reviews spread out over time. The study day follows Europe/Berlin.</p><p class="fine">Website reviews and Anki reviews are separate. <a href="/anki/current.apkg" download>Download the current Anki deck</a> if you still want it there.</p></details>`;
+      <details class="card fc-help"><summary>How reviews work</summary><p>New cards are limited to ${this.data.settings.newPerDay} per day. Each direction has its own schedule, and the other direction of a fact stays out until another day. Categories you remove keep their progress.</p><p>Staff-note answers are checked automatically: correct is Good; a wrong note, a revealed answer or a timeout is Again. For other cards, type your answer and compare it with the model answer, then choose Again, Hard, Good or Easy. Short factual answers recognize common variants; longer explanations are self-checked. Only staff-note identification has a timer. Switching away from this browser tab pauses an unanswered question.</p><p class="fine">Scheduling uses FSRS. Short repeats help you learn new or missed cards; successful reviews spread out over time. The study day follows Europe/Berlin.</p><p class="fine">Website reviews and Anki reviews are separate. <a href="/anki/current.apkg" download>Download the current Anki deck</a> if you still want it there.</p></details>`;
     this.renderMidi();this.renderQuestion();
   }
   renderMidi() {
@@ -65,10 +65,15 @@ export class FlashcardReview {
         <div ${this.data.settings.answerMode==='name'?'':'hidden'}><form id="fc-answer-form"><label for="fc-answer">Note and octave</label><div class="fc-answer-row"><input id="fc-answer" name="note" type="text" placeholder="e.g. F4" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" required aria-describedby="fc-input-hint"><button class="button primary" type="submit">Check answer</button></div><p class="fine" id="fc-input-hint">Use English note names A–G and an octave number. C4 is middle C.</p></form></div>
         <div ${this.data.settings.answerMode==='piano'?'':'hidden'}>${answerPiano(card.clef)}</div><button class="text-button dark fc-give-up" data-fc="reveal">Show answer — mark Again</button>`;
         if(this.data.settings.answerMode==='name')el.querySelector('#fc-answer')?.focus({preventScroll:true});
-      } else response.innerHTML=`${card.noteMidi!==null?'<p class="fine">Picture or draw the note on the named staff, then compare it with the answer.</p>':'<p class="fine">Say or think your answer before revealing it.</p>'}<button class="button primary" data-fc="reveal">Show answer</button>`;
+      } else {
+        response.innerHTML=`${card.noteMidi!==null?'<p class="fine">Describe the note’s position, or picture it before revealing the diagram.</p>':''}<form id="fc-theory-form"><label for="fc-theory-answer">Your answer</label>${card.acceptedAnswers?.length?'<input id="fc-theory-answer" name="answer" type="text" autocomplete="off" maxlength="2000" placeholder="Type your answer" required>':'<textarea id="fc-theory-answer" name="answer" rows="3" maxlength="2000" placeholder="Write your answer, or describe the diagram" required></textarea>'}<button class="button primary" type="submit">${card.acceptedAnswers?.length?'Check answer':'Compare answer'}</button></form><button class="text-button dark fc-give-up" data-fc="reveal">Show answer</button>`;
+        response.querySelector('#fc-theory-answer').value=this.writtenAnswer||'';
+        response.querySelector('#fc-theory-answer').focus({preventScroll:true});
+      }
       return;
     }
-    const answer=`<div class="fc-back">${local(card.back)}${card.extra?`<p class="fc-explanation">${local(card.extra)}</p>`:''}</div>`;
+    const comparison=!isNote&&this.writtenAnswer?`<div class="fc-written"><h3>Your answer</h3><p>${esc(this.writtenAnswer)}</p>${this.textMatch===true?'<p class="fc-text-match">Answer matched.</p>':this.textMatch===false?'<p class="fine">Not an exact match. Compare your wording with the answer below, then rate your recall.</p>':''}</div>`:'';
+    const answer=comparison+`<div class="fc-back">${local(card.back)}${card.extra?`<p class="fc-explanation">${local(card.extra)}</p>`:''}</div>`;
     if(this.phase==='revealed') {
       response.innerHTML=answer+`<div class="fc-ratings">${[['again','Again','Missed it'],['hard','Hard','Correct, difficult'],['good','Good','Recalled it'],['easy','Easy','Immediate recall']].map(([grade,title,hint])=>`<button class="button outline" data-fc-grade="${grade}"><strong>${title}</strong><span>${hint}</span><small>${interval(this.attempt.intervals[grade])}</small></button>`).join('')}</div>`;
     } else if(this.phase==='saving')response.innerHTML='<p role="status">Saving your answer…</p>';
@@ -85,7 +90,7 @@ export class FlashcardReview {
       this.data=await this.api('flashcards');if(this.dead||generation!==this.generation)return;
       const id=same?this.card?.id:this.data.queue[0];
       if(!id||!this.data.queue.includes(id)){this.phase='idle';this.render();return;}
-      this.card=this.data.cards.find(c=>c.id===id);
+      this.card=this.data.cards.find(c=>c.id===id);if(!same)this.writtenAnswer='';this.textMatch=null;
       // Do not charge image-download time to the learner's response.
       const urls=[...local(this.card.front).matchAll(/src="([^"]+)"/g)].map(m=>m[1]);
       await Promise.all(urls.map(url=>new Promise((resolve,reject)=>{const image=new Image();image.onload=resolve;image.onerror=()=>reject(Error('The notation image could not load. Refresh to try again.'));image.src=url;})));
@@ -148,12 +153,12 @@ export class FlashcardReview {
     const piano=e.target.closest('[data-answer-midi]');if(piano&&this.phase==='question'){this.save({answer:{kind:'midi',value:Number(piano.dataset.answerMidi)}});return;}
     const mode=e.target.closest('[data-fc-mode]')?.dataset.fcMode;
     if(mode){this.data.settings.answerMode=mode;this.renderQuestion();this.api('flashcards/settings','PUT',{answerMode:mode}).catch(error=>this.notice(error.message,true));return;}
-    const grade=e.target.closest('[data-fc-grade]')?.dataset.fcGrade;if(grade){this.save({grade});return;}
+    const grade=e.target.closest('[data-fc-grade]')?.dataset.fcGrade;if(grade){this.save({grade,answer:{kind:'text',value:this.writtenAnswer||''}});return;}
     const action=e.target.closest('[data-fc]')?.dataset.fc;if(!action)return;
     if(['start','next'].includes(action))await this.begin();
     else if(action==='resume')await this.begin(true);
     else if(['stop','refresh'].includes(action)){this.clearTimer();this.generation++;this.phase='idle';await this.load();}
-    else if(action==='reveal'&&this.phase==='question'){if(this.card.kind==='note')this.save({outcome:'reveal'});else{this.phase='revealed';this.renderQuestion();}}
+    else if(action==='reveal'&&this.phase==='question'){if(this.card.kind==='note')this.save({outcome:'reveal'});else this.revealTheory();}
     else if(action==='retry')this.save(null,true);
     else if(action==='midi'){try{await this.midi.connect();}catch(error){this.notice(error.message||'MIDI permission was not granted. You can still type answers.',true);}}
     else if(action==='all-categories')this.setSettings({categories:null,autoAddCategories:true});
@@ -167,7 +172,13 @@ export class FlashcardReview {
     if(t.dataset.fcPack)this.setSettings({songPacks:t.checked?[...s.songPacks,t.dataset.fcPack]:s.songPacks.filter(id=>id!==t.dataset.fcPack)});
     if(t.id==='fc-midi-device')this.midi.select(t.value);
   }
+  revealTheory() {
+    this.writtenAnswer=this.root.querySelector('#fc-theory-answer')?.value.trim()||'';
+    this.textMatch=matchesTheoryAnswer(this.writtenAnswer,this.card.acceptedAnswers);
+    this.phase='revealed';this.renderQuestion();
+  }
   onSubmit(e) {
+    if(e.target.id==='fc-theory-form'){e.preventDefault();this.revealTheory();return;}
     if(e.target.id!=='fc-answer-form')return;e.preventDefault();const value=new FormData(e.target).get('note').trim();
     if(!/^[a-g](?:#|b|♯|♭)?[0-8]$/i.test(value)){this.notice('Include a note letter and octave, for example F4.',true);return;}
     this.save({answer:{kind:'name',value}});

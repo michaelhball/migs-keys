@@ -4,18 +4,19 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {makeCards,defaultSettings,emptyReviews,schedule,queueFor,reviewDay,flashcardService} from '../flashcards.mjs';
-import {noteOn,FlashcardMidi,answerPiano} from '../public/flashcard-input.js';
+import {noteOn,FlashcardMidi,answerPiano,matchesTheoryAnswer} from '../public/flashcard-input.js';
 const notes=JSON.parse(await readFile(new URL('../content/anki/notes.json',import.meta.url),'utf8'));
-const cards=makeCards(notes),START=Date.parse('2026-12-05T10:00:00Z');
+const answers=JSON.parse(await readFile(new URL('../content/anki/answers.json',import.meta.url),'utf8'));
+const cards=makeCards(notes,answers),START=Date.parse('2026-12-05T10:00:00Z');
 async function fixture(t) {
   const directory=await mkdtemp(path.join(tmpdir(),'migs-flashcards-'));t.after(()=>rm(directory,{recursive:true,force:true}));
   let time=START;const progress={activeLesson:6,completed:[1,2,3,4,5]};
-  const build=()=>flashcardService({directory,notes,progress:async()=>progress,now:()=>time});
+  const build=()=>flashcardService({directory,notes,answers,progress:async()=>progress,now:()=>time});
   return {directory,service:build(),build,advance:ms=>time+=ms,progress};
 }
 
 test('all authored cards have stable identities; staff answers use exact octave MIDI pitches',()=>{
-  assert.equal(cards.length,582);assert.equal(new Set(cards.map(c=>c.id)).size,cards.length);
+  assert.equal(cards.length,586);assert.equal(new Set(cards.map(c=>c.id)).size,cards.length);
   for(const [id,midi] of [['treble-c4',60],['treble-f5',77],['bass-f2',41],['bass-f3',53],['bass-c4',60]]) {
     const c=cards.find(c=>c.id===id+':forward');assert.equal(c.noteMidi,midi);assert.equal(c.kind,'note');assert.match(c.front,/include the octave,/);
     assert.equal(cards.find(c=>c.id===id+':reverse').kind,'recall');
@@ -31,14 +32,14 @@ test('FSRS learning, relearning, serialization and successful reviews produce fi
   assert.throws(()=>schedule(null,'invalid',START));
 });
 test('category checkboxes combine with lesson progress, directions and explicit future opt-in',async t=>{
-  const {service,progress}=await fixture(t);let d=await service.overview();assert.equal(d.stats.selected,70);assert.equal(d.reached,6);
+  const {service,progress}=await fixture(t);let d=await service.overview();assert.equal(d.stats.selected,74);assert.equal(d.reached,6);
   d=await service.settings({categories:['treble-notes','rests'],direction:'forward'});
   assert.ok(d.queue.every(id=>['treble-notes','rests'].includes(cards.find(c=>c.id===id).category)));
   const old=d.stats.selected;progress.activeLesson=7;d=await service.overview();assert.ok(d.stats.selected>old);
   d=await service.settings({categories:[]});assert.equal(d.queue.length,0);assert.equal(d.stats.selected,0);
-  d=await service.settings({categories:null,throughLesson:99,direction:'both'});assert.equal(d.stats.selected,582);
-  d=await service.settings({throughLesson:6});assert.equal(d.stats.selected,70);
-  d=await service.settings({songPacks:['fur-elise']});assert.ok(d.stats.selected>70);
+  d=await service.settings({categories:null,throughLesson:99,direction:'both'});assert.equal(d.stats.selected,586);
+  d=await service.settings({throughLesson:6});assert.equal(d.stats.selected,74);
+  d=await service.settings({songPacks:['fur-elise']});assert.ok(d.stats.selected>74);
   for(const bad of [{categories:['missing']},{categories:'rests'},{newPerDay:-1},{noteSeconds:2},{throughLesson:25},{direction:'invalid'},{songPacks:['other']},{unknown:true}])await assert.rejects(service.settings(bad),{status:400});
 });
 test('both directions are shuffled; the same fact never enters one daily queue twice',()=>{
@@ -98,7 +99,7 @@ test('starter categories grow with later lessons; explicit exclusions and existi
   const {service,progress,build}=await fixture(t);
   const starter=['treble-notes','bass-notes','staff-basics','clefs','duration','rests','meter'];
   let d=await service.settings({categories:starter,autoAddCategories:true});
-  assert.equal(d.settings.autoCategoriesFrom,6);assert.equal(d.stats.selected,45);
+  assert.equal(d.settings.autoCategoriesFrom,6);assert.equal(d.stats.selected,49);
   assert.equal(d.selectedCategories.includes('scales'),false);assert.equal(d.selectedCategories.includes('chords'),false);
   const first=d.cards.find(c=>c.id===d.queue[0]),attempt=await service.start(first.id);
   await service.review(first.kind==='note'?{attemptId:attempt.attemptId,answer:{kind:'midi',value:first.noteMidi}}:{attemptId:attempt.attemptId,grade:'good'});
@@ -123,4 +124,34 @@ test('disabling automatic categories from an all-category deck preserves only cu
   const {service,progress}=await fixture(t);let d=await service.settings({autoAddCategories:false});
   assert.ok(Array.isArray(d.settings.categories));assert.equal(d.selectedCategories.includes('scales'),false);
   progress.activeLesson=7;d=await service.overview();assert.equal(d.selectedCategories.includes('scales'),false);
+});
+
+test('short theory answers have valid card IDs and accept spelling variants without keyword-only matches',()=>{
+  const ids=new Set(cards.map(c=>c.id));
+  for(const [id,variants] of Object.entries(answers)) {assert.ok(ids.has(id),id);assert.ok(variants.length);assert.ok(variants.every(v=>typeof v==='string'&&v.trim()));}
+  for(const [id,text] of [['treble-clef-name:forward',' TREBLE CLEF! '],['treble-clef-name:forward','G-clef'],['bass-clef-name:forward','f clef'],['quarter-note-shape:forward','crotchet'],['quarter-rest-shape:forward','quarter rest'],['staff-lines:forward','5']])assert.equal(matchesTheoryAnswer(text,answers[id]),true,id);
+  assert.equal(matchesTheoryAnswer('bass clef',answers['treble-clef-name:forward']),false);
+  assert.equal(matchesTheoryAnswer('treble clef',answers['treble-clef-alias:forward']),false,'alternative-name card must ask for the alternative');
+  assert.equal(matchesTheoryAnswer('G clef',answers['treble-clef-alias:forward']),true);
+  assert.equal(matchesTheoryAnswer('F clef',answers['bass-clef-alias:forward']),true);
+  assert.equal(matchesTheoryAnswer('F',answers['bass-anchor:forward']),false,'anchor pitch requires octave');
+  assert.equal(matchesTheoryAnswer('My explanation',[]),null);
+  for(const clef of ['treble','bass']) {
+    assert.equal(cards.find(c=>c.id===clef+'-clef-name:forward').factId,cards.find(c=>c.id===clef+'-clef-alias:forward').factId);
+    assert.equal(notes.find(n=>n.id===clef+'-clef-name').back,clef==='treble'?'Treble clef.':'Bass clef.');
+  }
+});
+test('written theory responses are persisted, validated, and keep clef aliases separated from identification',async t=>{
+  const {directory,advance}=await fixture(t);
+  let time=START;
+  const subset=notes.filter(n=>['treble-clef-name','treble-clef-alias'].includes(n.id));
+  const service=flashcardService({directory,notes:subset,answers,progress:async()=>({activeLesson:6}),now:()=>time});
+  await service.settings({direction:'forward'});let d=await service.overview();const c=d.cards.find(c=>c.id===d.queue[0]);
+  const a=await service.start(c.id),text=c.acceptedAnswers[0];
+  await assert.rejects(service.review({attemptId:a.attemptId,grade:'good',answer:{kind:'text',value:'x'.repeat(2001)}}),{status:400});
+  const result=await service.review({attemptId:a.attemptId,grade:'good',answer:{kind:'text',value:text}});
+  assert.equal(result.answerText,text);assert.equal(result.textMatch,true);
+  assert.equal((await service.overview()).stats.buried,1);
+  const saved=await service.snapshot();assert.equal(saved.reviews[0].answerText,text);
+  time+=86400000;d=await service.overview();assert.equal(d.stats.buried,0);
 });

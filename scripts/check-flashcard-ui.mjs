@@ -125,6 +125,33 @@ try {
   assert.equal(await evaluate('document.querySelector("[data-fc-category=scales]").checked'),false);
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
   await writeFile(path.join(temp,'automatic-categories.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  // Written theory answers, including explicit clef names, are shown and saved.
+  await request('flashcards/settings','PUT',{categories:['clefs'],direction:'forward',autoAddCategories:false});
+  await evaluate('document.querySelector("[data-fc-tab=study]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'typed theory selection');
+  let matchedTyped=false,comparedWritten=false;
+  for(let i=0;i<5;i++) {
+    const data=await request('flashcards');if(!data.queue.length)break;
+    const next=data.cards.find(c=>c.id===data.queue[0]),answer=next.acceptedAnswers.length?next.acceptedAnswers[0]:'Treble staff above bass staff <script>not code</script>';
+    await evaluate(`document.querySelector('[data-fc=${i?'next':'start'}]').click()`);
+    await poll(()=>evaluate('!!document.querySelector("#fc-theory-answer")'),'theory input');
+    await evaluate(`document.querySelector('#fc-theory-answer').value=${JSON.stringify(answer)}`);
+    if(i===0) {
+      await evaluate(`{window.__hidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hidden});document.dispatchEvent(new Event('visibilitychange'));window.__hidden=false;document.querySelector('[data-fc=resume]').click();}`);
+      await poll(()=>evaluate('!!document.querySelector("#fc-theory-answer")'),'written draft resumed');
+      assert.equal(await evaluate('document.querySelector("#fc-theory-answer").value'),answer);
+      await evaluate('delete document.hidden');
+      await writeFile(path.join(temp,'typed-theory-question.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    }
+    await evaluate('document.querySelector("#fc-theory-form").requestSubmit()');
+    await poll(()=>evaluate('!!document.querySelector(".fc-written")'),'written comparison');
+    assert.equal(await evaluate('document.querySelector(".fc-written p").textContent'),answer);
+    assert.equal(await evaluate('document.querySelectorAll(".fc-written script").length'),0);
+    if(next.acceptedAnswers.length){assert.equal(await evaluate('document.querySelector(".fc-text-match")?.textContent'),'Answer matched.');matchedTyped=true;}else comparedWritten=true;
+    if(i===0)await writeFile(path.join(temp,'typed-theory-answer.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    await evaluate('document.querySelector("[data-fc-grade=good]").click()');await poll(()=>evaluate('!!document.querySelector(".fc-result")'),'written answer saved');
+    const latest=(await request('flashcards')).history[0];assert.equal(latest.answerText,answer);assert.equal(latest.textMatch,next.acceptedAnswers.length?true:null);
+  }
+  assert.ok(matchedTyped);assert.ok(comparedWritten);
   // Leaving the flashcard route disposes its MIDI listener.
   const count=(await request('flashcards')).history.length;
   await evaluate('location.hash="#today"');await poll(()=>evaluate('!!document.querySelector("#lesson-study")'),'lesson still works');
