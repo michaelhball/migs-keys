@@ -50,3 +50,56 @@ test('free study validates scope, input and question membership without leaking 
   for(const answer of [{kind:'name',value:'C'},{kind:'midi',value:128},{kind:'staff',value:30}])await assert.rejects(service.answer({attemptId:a.attemptId,answer}),{status:400});
   assert.equal((await service.snapshot()).answers.length,0);
 });
+
+test('30-second games score +1/-1, keep one deadline and reject late or duplicate answers',async t=>{
+  const {service,srs,advance}=await fixture(t);const before=await srs.snapshot();
+  const d=await service.settings({seconds:'game'}),card=d.pool[0];
+  await assert.rejects(service.start(card.id),{status:400});
+  const {game}=await service.startGame();assert.equal(game.endsAt-game.startedAt,30000);
+  advance(1000);assert.equal((await service.startGame()).game.id,game.id,'start retry reuses the clock');
+  let a=await service.start(card.id,game.id);
+  let result=await service.answer({attemptId:a.attemptId,answer:{kind:'name',value:card.noteName}});assert.equal(result.gameScore,1);
+  await service.answer({attemptId:a.attemptId,answer:{kind:'name',value:card.noteName}});
+  assert.equal((await service.snapshot()).games[0].correct,1,'retry does not add another point');
+  a=await service.start(card.id,game.id);result=await service.answer({attemptId:a.attemptId,answer:{kind:'name',value:'C8'}});assert.equal(result.gameScore,0);
+  a=await service.start(card.id,game.id);result=await service.answer({attemptId:a.attemptId,outcome:'reveal'});assert.equal(result.gameScore,-1,'score may be negative');
+  a=await service.start(card.id,game.id);const replacement=await service.start(card.id,game.id);
+  await assert.rejects(service.answer({attemptId:a.attemptId,answer:{kind:'name',value:card.noteName}}),{status:409});
+  advance(28999);result=await service.answer({attemptId:replacement.attemptId,answer:{kind:'name',value:card.noteName}});assert.equal(result.gameScore,0,'29.999 seconds is still in time');
+  a=await service.start(card.id,game.id);advance(1);result=await service.answer({attemptId:a.attemptId,answer:{kind:'name',value:card.noteName}});
+  assert.equal(result.expired,true);assert.equal((await service.snapshot()).answers.length,4,'the last unfinished note carries no penalty');
+  const end=await service.finishGame({gameId:game.id});assert.equal(end.game.status,'completed');assert.equal(end.game.score,0);assert.equal(end.game.correct,2);assert.equal(end.game.wrong,2);assert.equal(end.newBest,true);
+  assert.deepEqual(await service.finishGame({gameId:game.id}),end);
+  assert.deepEqual(await srs.snapshot(),before);
+});
+
+test('game bests survive restart and are separate for exact pools and typing/MIDI',async t=>{
+  const {service,build,advance,p}=await fixture(t);let d=await service.settings({seconds:'game'}),card=d.pool[0];
+  const play=async(correct)=>{const {game}=await service.startGame();const a=await service.start(card.id,game.id);await service.answer({attemptId:a.attemptId,answer:{kind:'name',value:correct?card.noteName:'C8'}});advance(30000);return service.finishGame({gameId:game.id});};
+  assert.equal((await play(false)).best.score,-1);
+  assert.equal((await play(true)).best.score,1);
+  assert.equal((await play(false)).newBest,false);
+  const restarted=build();d=await restarted.overview();assert.equal(d.gameRecords.best.score,1);assert.deepEqual(d.gameRecords.recent.map(g=>g.score),[-1,1,-1]);
+  await restarted.settings({clef:'bass'});assert.equal((await restarted.overview()).gameRecords.best,null);
+  await restarted.settings({clef:'treble',gameInput:'midi'});d=await restarted.overview();assert.equal(d.gameRecords.best,null);
+  const {game}=await restarted.startGame(),a=await restarted.start(card.id,game.id);
+  await assert.rejects(restarted.answer({attemptId:a.attemptId,answer:{kind:'name',value:card.noteName}}),{status:400});
+  assert.equal((await restarted.answer({attemptId:a.attemptId,answer:{kind:'midi',value:card.noteMidi}})).gameScore,1);
+  advance(30000);assert.equal((await build().overview()).gameRecords.best.score,1,'closed or reloaded games still expire on time');
+  await restarted.settings({gameInput:'name'});assert.equal((await restarted.overview()).gameRecords.best.score,1);
+  p.activeLesson=12;assert.equal((await restarted.overview()).gameRecords.best,null,'an expanded pool gets a separate record');
+});
+
+test('games cannot pause their clock or count an early stop as a personal best',async t=>{
+  const {service,build,advance}=await fixture(t);const d=await service.settings({seconds:'game'}),card=d.pool[0];
+  const {game}=await service.startGame();let a=await service.start(card.id,game.id);
+  await service.answer({attemptId:a.attemptId,answer:{kind:'name',value:card.noteName}});advance(1000);
+  assert.equal((await service.finishGame({gameId:game.id})).game.status,'active');
+  const end=await service.finishGame({gameId:game.id,stop:true});assert.equal(end.game.status,'stopped');assert.equal(end.best,null);assert.equal(end.newBest,false);
+  advance(30000);assert.equal((await build().overview()).gameRecords.best,null);
+  const next=await service.startGame();assert.notEqual(next.game.id,game.id);
+  a=await service.start(card.id,next.game.id);const restarted=build();advance(5000);
+  const resumed=await restarted.startGame();assert.equal(resumed.game.id,next.game.id);assert.equal(resumed.game.remainingMs,25000);
+  await assert.rejects(restarted.start('not-a-card',next.game.id),{status:400});
+  await assert.rejects(restarted.finishGame({gameId:'missing'}),{status:404});
+});

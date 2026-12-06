@@ -52,6 +52,8 @@ Staff-note questions accept a typed note and octave, an on-screen piano key, or 
 
 **Free study** provides unlimited random staff-note reading with its own clef and note-range controls. Every draw samples the whole pool, including immediate repeats and notes not yet introduced in reviews. Answers and preferences persist in `data/free-study.json`, separately from spaced repetition.
 
+Its **30-second game** scores +1 for correct answers and −1 for wrong answers or skips, with immediate random questions and saved personal bests. Records are separate for each exact note pool and for typing versus MIDI. The server enforces the deadline; the game leaves scheduled reviews unchanged.
+
 Anki packages remain available through the existing download URLs, including `/anki/current.apkg`. They contain their own images. Import updates into the same Anki profile with learning progress and deck presets disabled. Website reviews and Anki reviews are independent. See `content/anki/README.md` for the export workflow.
 
 From Lesson 7, score finger numbers are hidden by default. **Show fingering** toggles them, with a per-lesson preference saved to disk. Piano view keeps its finger guidance. Lesson clefs and quarter rests use LilyPond vector glyphs anchored to staff coordinates, avoiding font-dependent positioning and missing symbols.

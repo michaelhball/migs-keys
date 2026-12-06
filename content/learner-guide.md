@@ -51,3 +51,5 @@ Keep the flashcard interface focused on this learner: Study, Free study and Deck
 In regular review staff-placement questions, the note preview follows the pointer horizontally and snaps to the staff position vertically. Keep the chosen horizontal position when showing the correction.
 
 Free study is reading-only: show a staff note and ask for its name (including octave), with optional MIDI input. Offer treble, bass or both, defaulting to covered notes and including ones not yet introduced in reviews. Draw independently at random from the full selected pool each time, with replacement: never suppress immediate repeats or implement a shuffled cycle. Continue indefinitely after feedback. Persist answers separately and leave spaced-repetition schedules, limits and category exclusions untouched.
+
+The Time limit menu also offers a 30-second game: answer as many notes as possible in 30 seconds total, earning +1 per correct answer and losing 1 per wrong answer. Skips also lose 1. Draw the next note immediately, show the running time and score, and save personal bests for each exact note pool and input method. Do not mix these scores into spaced-repetition progress.

@@ -24,6 +24,10 @@ Type the note and octave and press Enter, or play the note using MIDI. Feedback 
 
 Preferences and every completed answer are stored in `data/free-study.json`, with an atomic previous-file backup. Scheduled review state in `data/flashcards.json` is never changed by this mode. The normal export includes a separate `freeStudy` field. The independent settings/answer API is under `/api/free-study`; note images preload before `/start` starts the timer, and `/answer` is idempotent by attempt ID.
 
+Choose **30-second game** under Time limit for one continuous round. Each correct answer earns one point; a wrong answer or Skip loses one point, and the score may go below zero. Every answer immediately draws another random note. The final unfinished note has no penalty. All note images preload before the game starts. There is no pause: the clock continues between notes, in a hidden tab, and across reloads. Ending a round early records it as stopped and does not set a best.
+
+The result shows points, correct/wrong counts, accuracy, and the personal best. Bests and recent scores are grouped by the exact note pool and input method (Typing or MIDI), so advancing to more notes does not overwrite the record for an easier pool. They are saved in the `games` array of `data/free-study.json` and included in the normal backup. The server owns the 30-second deadline and derives scores from checked answers; clients cannot submit a score or count an answer received after time runs out. Game start retries reuse the existing active round. `/api/free-study/game/start` begins a round; `/start` and `/answer` handle its notes; `/game/finish` returns the result or stops a round early.
+
 ## Answers and timing
 
 - **Staff note → name:** enter the English letter and scientific octave, e.g. F4. Naming checks spelling and octave; typing an enharmonic equivalent does not count as naming the printed note.

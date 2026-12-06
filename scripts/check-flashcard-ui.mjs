@@ -195,6 +195,52 @@ try {
   await delay(3200);assert.equal((await request('export')).freeStudy.answers.length,3,'leaving Free study cancels its timer');
   assert.deepEqual((await request('export')).flashcards,srsBefore);
 
+  // One shared 30-second clock, immediate random questions and persisted +1/-1 scores.
+  await evaluate('document.querySelector("[data-fc-tab=free]").click()');await poll(()=>evaluate('!!document.querySelector("[data-free=start]")'),'free game controls');
+  await evaluate('document.querySelector("[data-free-setting=seconds]").value="game";document.querySelector("[data-free-setting=seconds]").dispatchEvent(new Event("change",{bubbles:true}))');
+  await poll(()=>evaluate('!!document.querySelector("[data-free-setting=gameInput]")'),'game mode selected');
+  free=await request('free-study');const gameCard=free.pool[0];
+  await evaluate('window.__realRandom=Math.random;Math.random=()=>0;document.querySelector("[data-free=start]").click()');
+  await poll(()=>evaluate('!!document.querySelector("#free-game-clock")&&!!document.querySelector("#free-answer")'),'game started');
+  assert.equal(await evaluate('!!document.querySelector("[data-free=pause]")'),false,'a speed game cannot pause');
+  assert.equal(await evaluate('document.querySelector("[data-free-setting=clef]").disabled'),true,'pool stays fixed for the round');
+  const activeGame=(await request('free-study')).activeGame;assert.equal(activeGame.endsAt-activeGame.startedAt,30000);
+  for(const [value,score] of [[gameCard.noteName,1],['C8',0],[gameCard.noteName,1]]){
+    await typed('#free-answer',value);await poll(()=>evaluate(`document.querySelector("#free-game-score")?.textContent==="${score}"&&!!document.querySelector("#free-answer")`),'game scores and immediately advances');
+    assert.equal(await evaluate('document.querySelector("#free-answer").value'),'');
+  }
+  assert.equal((await request('free-study')).activeGame.endsAt,activeGame.endsAt,'answering does not reset the clock');
+  await screenshot('free-game-playing');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+  await evaluate('document.querySelector("#free-question").scrollIntoView({block:"start",behavior:"instant"})');
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth'));
+  await screenshot('free-game-mobile');
+  await evaluate(`{window.__hidden=true;Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.__hidden});document.dispatchEvent(new Event('visibilitychange'));}`);
+  assert.equal(await evaluate('!!document.querySelector("[data-free=resume]")'),false);
+  await delay((await request('free-study')).activeGame.remainingMs+200);
+  await poll(()=>evaluate('!!document.querySelector(".free-game-result")'),'game ends automatically at 30 seconds');
+  await evaluate('delete document.hidden;document.dispatchEvent(new Event("visibilitychange"))');
+  assert.equal(await evaluate('document.querySelector(".free-game-result strong").textContent'),'1');
+  assert.equal(await evaluate('!!document.querySelector("#free-answer")'),false,'no answers after the deadline');
+  await screenshot('free-game-result');
+  const gameSaved=(await request('export')).freeStudy;assert.equal(gameSaved.games[0].correct,2);assert.equal(gameSaved.games[0].wrong,1);
+  assert.deepEqual((await request('export')).flashcards,srsBefore,'game leaves scheduled reviews unchanged');
+  await evaluate('window.__reloadPending=true');await send('Page.reload');await poll(()=>evaluate('!window.__reloadPending&&!!document.querySelector("[data-fc-tab=free]")'),'game reload');
+  await evaluate('document.querySelector("[data-fc-tab=free]").click()');await poll(()=>evaluate('!!document.querySelector(".free-game-best")'),'saved personal best');
+  assert.equal(await evaluate('document.querySelector(".free-game-best strong").textContent'),'1');
+  // MIDI has its own record, and ending a round early cannot set a best.
+  await evaluate('document.querySelector("[data-free-setting=gameInput]").value="midi";document.querySelector("[data-free-setting=gameInput]").dispatchEvent(new Event("change",{bubbles:true}))');
+  await poll(()=>evaluate('document.querySelector(".free-game-best strong")?.textContent==="—"'),'MIDI records are separate');
+  await evaluate(`{window.__gamePort=Object.assign(new EventTarget(),{id:'game-input',name:'Simulated game keyboard',state:'connected'});const access=Object.assign(new EventTarget(),{inputs:new Map([['game-input',window.__gamePort]])});Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>access});document.querySelector('.fc-midi').open=true;document.querySelector('[data-free=midi]').click();}`);
+  await poll(()=>evaluate('document.querySelector("#free-midi-device")?.value==="game-input"'),'game MIDI enabled');
+  await evaluate('Math.random=()=>0;document.querySelector("[data-free=start]").click()');await poll(()=>evaluate('!!document.querySelector("#free-game-clock")&&!!document.querySelector("[data-free=reveal]")'),'MIDI game question');
+  assert.equal(await evaluate('!!document.querySelector("#free-answer")'),false);
+  await evaluate(`{const e=new Event('midimessage');e.data=new Uint8Array([144,${gameCard.noteMidi},80]);window.__gamePort.dispatchEvent(e);}`);
+  await poll(()=>evaluate('document.querySelector("#free-game-score")?.textContent==="1"&&!!document.querySelector("[data-free=reveal]")'),'MIDI point');
+  await evaluate('document.querySelector("[data-free=stop-game]").click()');await poll(()=>evaluate('!!document.querySelector(".free-game-result")'),'stopped game');
+  assert.equal((await request('free-study')).gameRecords.best,null);
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
+
   const history=(await request('export')).flashcards.reviews;
   await evaluate('window.__reloadPending=true');
   await send('Page.reload');await poll(()=>evaluate('!window.__reloadPending&&!!document.querySelector("[data-fc=start]")'),'reload');
@@ -202,7 +248,7 @@ try {
   await evaluate('location.hash="#today"');await poll(()=>evaluate('!!document.querySelector("#lesson-study")'),'lesson still works');
   await digit(4);assert.deepEqual((await request('export')).flashcards.reviews,history,'shortcuts removed after navigation');
   assert.deepEqual(errors,[]);
-  console.log('Flashcards: immediate checks, all four rating keys, staff clicks, MIDI, drawing and comparison, wrong-answer grading, retries, timer, persistence, mobile layout and endless random free study passed.');
+  console.log('Flashcards: immediate checks, all four rating keys, staff clicks, MIDI, drawing and comparison, wrong-answer grading, retries, timer, persistence, mobile layout, endless random free study and scored 30-second games passed.');
   console.log('Screenshots: '+temp);
 } finally {
   ws?.close(); chrome?.kill('SIGTERM'); server?.kill('SIGTERM');
