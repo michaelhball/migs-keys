@@ -185,7 +185,8 @@ try {
   await evaluate('document.querySelector("[data-free=pause]").click()');
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1800,deviceScaleFactor:1,mobile:false});
   await evaluate('Math.random=window.__realRandom');
-  await send('Page.reload');await poll(()=>evaluate('!!document.querySelector("[data-fc-tab=free]")'),'reload with free study');
+  await evaluate('window.__reloadPending=true');
+  await send('Page.reload');await poll(()=>evaluate('!window.__reloadPending&&!!document.querySelector("[data-fc-tab=free]")'),'reload with free study');
   await evaluate('document.querySelector("[data-fc-tab=free]").click()');await poll(()=>evaluate('!!document.querySelector("[data-free=start]")'),'free settings restored');
   assert.equal(await evaluate('document.querySelector("[data-free-setting=clef]").value'),'bass');assert.equal(await evaluate('document.querySelector("[data-free-setting=seconds]").value'),'3');
   assert.equal((await request('export')).freeStudy.answers.length,3);assert.deepEqual((await request('export')).flashcards,srsBefore);
@@ -195,7 +196,8 @@ try {
   assert.deepEqual((await request('export')).flashcards,srsBefore);
 
   const history=(await request('export')).flashcards.reviews;
-  await send('Page.reload');await poll(()=>evaluate('!!document.querySelector("[data-fc=start]")'),'reload');
+  await evaluate('window.__reloadPending=true');
+  await send('Page.reload');await poll(()=>evaluate('!window.__reloadPending&&!!document.querySelector("[data-fc=start]")'),'reload');
   assert.deepEqual((await request('export')).flashcards.reviews,history);
   await evaluate('location.hash="#today"');await poll(()=>evaluate('!!document.querySelector("#lesson-study")'),'lesson still works');
   await digit(4);assert.deepEqual((await request('export')).flashcards.reviews,history,'shortcuts removed after navigation');

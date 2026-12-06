@@ -82,3 +82,15 @@ main>.text-link+.page-intro{margin-top:18px}
 .fc-ratings kbd{font:inherit;font-size:12px;opacity:.65;margin-right:5px}.fc-drawing{display:block;width:100%;max-width:680px;background:#fff}.fc-drawing[data-drawing-pad]{touch-action:none;cursor:crosshair;border:1px solid var(--line);border-radius:5px;margin:16px 0}.fc-drawing-stroke{stroke:#243b30;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.fc-drawing-comparison{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.fc-drawing-comparison h3{font-size:14px}.fc-drawing-comparison>div{min-width:0}@media(max-width:600px){.fc-drawing-comparison{grid-template-columns:1fr}}
 .free-controls{display:flex;flex-wrap:wrap;gap:12px 20px;margin:20px 0}.free-controls label{min-width:120px}.free-controls select{margin-top:5px;width:100%}#free-question{margin-top:20px}#free-answer{width:160px}#free-midi{margin-top:16px}
 @media(max-width:650px){#free-question{scroll-margin-top:115px}}
+
+/* Inset dropdown arrows consistently, including compact sound controls. */
+select:not([multiple]):not([size]){
+  -webkit-appearance:none;
+  appearance:none;
+  padding-right:38px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2327392f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  background-size:12px 8px;
+}
+@media(forced-colors:active){select:not([multiple]):not([size]){appearance:auto;background-image:none}}
