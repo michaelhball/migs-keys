@@ -135,8 +135,6 @@ try {
   assert.equal(await evaluate('document.querySelectorAll("[data-fc-grade]").length'),0);assert.equal((await request('flashcards')).history[0].grade,'again');
   await refresh();const overview=await request('flashcards'),stats=overview.stats;
   assert.equal(overview.queue.length,stats.newAvailable+stats.learning+stats.review);await screenshot('study-counts');
-  await evaluate('document.querySelector("[data-fc-tab=browse]").click()');await poll(()=>evaluate('!!document.querySelector("#fc-search")'),'browse');
-  assert.ok(await evaluate('document.querySelectorAll(".fc-library-card").length')>0);
   await evaluate('document.querySelector("[data-fc-tab=settings]").click()');await poll(()=>evaluate('!!document.querySelector("[data-fc-category=rests]")'),'settings');
   await evaluate('document.querySelector("[data-fc-category=rests]").click()');await poll(async()=>(await request('flashcards')).settings.categories.includes('rests'),'category saved');
   const history=(await request('export')).flashcards.reviews;

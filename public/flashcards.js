@@ -7,7 +7,6 @@ const local=html=>(html||'').replaceAll('src="migs-','src="/anki/media/migs-');
 const interval=ms=>ms<3600000?`${Math.max(1,Math.round(ms/60000))} min`:ms<86400000?`${Math.round(ms/3600000)} hours`:`${Math.round(ms/86400000)} ${Math.round(ms/86400000)===1?'day':'days'}`;
 const when=time=>new Date(time).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
 const option=(value,label,current)=>`<option value="${esc(String(value))}" ${String(value)===String(current)?'selected':''}>${esc(label)}</option>`;
-const plain=html=>html.replace(/<[^>]*>/g,' ').replace(/&\w+;/g,' ').replace(/\s+/g,' ').trim();
 
 export class FlashcardReview {
   constructor({root,api}) {
@@ -41,9 +40,9 @@ export class FlashcardReview {
   render() {
     const d=this.data,s=d.settings,limit=s.throughLesson===99?'Full library':`Through Lesson ${s.throughLesson??d.reached}`;
     this.root.innerHTML=`<div class="page-intro"><div><h1>Theory flashcards</h1><p class="lede">${esc(limit)} · ${d.stats.selected} cards in your selection. Reviews are saved on this computer.</p></div></div>
-      <nav class="fc-tabs" aria-label="Flashcard sections">${[['study','Study'],['settings','Deck settings'],['browse','Browse cards']].map(([id,title])=>`<button class="button ${this.tab===id?'primary':'outline'}" data-fc-tab="${id}" aria-pressed="${this.tab===id}">${title}</button>`).join('')}</nav>
+      <nav class="fc-tabs" aria-label="Flashcard sections">${[['study','Study'],['settings','Deck settings']].map(([id,title])=>`<button class="button ${this.tab===id?'primary':'outline'}" data-fc-tab="${id}" aria-pressed="${this.tab===id}">${title}</button>`).join('')}</nav>
       <div id="fc-notice" role="status"></div><div id="fc-content"></div>`;
-    if(this.tab==='settings')this.renderSettings();else if(this.tab==='browse')this.renderBrowse();else this.renderStudy();
+    if(this.tab==='settings')this.renderSettings();else this.renderStudy();
   }
   notice(message,error=false){const el=this.root.querySelector('#fc-notice');if(el){el.textContent=message;el.className=error?'fc-error':'fc-notice';}}
   renderStudy() {
@@ -51,7 +50,7 @@ export class FlashcardReview {
     this.root.querySelector('#fc-content').innerHTML=`<div class="fc-counts" aria-label="Cards ready to study"><span><strong>${stats.newAvailable}</strong> New</span><span><strong>${stats.learning}</strong> Learning</span><span><strong>${stats.review}</strong> Due</span><span class="fc-today"><strong>${stats.reviewedToday}</strong> answered today</span></div>
       <section class="card fc-study"><div id="fc-question"></div></section>
       <details class="card fc-midi"><summary>Keyboard input (MIDI)</summary><p>Connect your keyboard, then enable MIDI. Play a key to answer staff-reading and keyboard questions. Staff notes require the exact octave; keyboard-name questions accept any octave.</p><div id="fc-midi-controls"></div><p class="fine">MIDI is used only while this page is open. It does not record audio. Typed and on-screen answers remain available.</p></details>
-      <details class="card fc-help"><summary>How reviews work</summary><p><b>New</b>: cards you have not studied yet, limited to ${this.data.settings.newPerDay} per study day. <b>Learning</b>: short repeats for new or missed cards. <b>Due</b>: previously learned cards scheduled for today.</p><p>Question directions are mixed. Related cards, including reverse questions, are kept on different days. Each card keeps its own schedule. Categories you remove keep their progress.</p><p>Staff, keyboard and short factual answers are checked immediately. Correct answers show all four ratings (keys 1–4); incorrect answers, reveals and timeouts save as Again. Clef drawing and explanation questions use self-rating. Only note identification is timed; placing a note is untimed. Switching browser tabs pauses an unanswered question.</p><p class="fine">Scheduling uses FSRS. When the main queue is finished, learning steps can be repeated up to ten minutes early. The study day resets at 4 a.m. in Europe/Berlin; counts refresh automatically.</p><p class="fine">Website reviews and Anki reviews are separate. <a href="/anki/current.apkg" download>Download the current Anki deck</a>.</p></details>`;
+`;
     this.renderMidi();this.renderQuestion();
   }
   renderMidi() {
@@ -185,15 +184,6 @@ export class FlashcardReview {
       <label class="fc-setting"><span>Note-identification time limit<small>Staff-note and keyboard-name questions. Other questions are untimed.</small></span><select data-fc-setting="noteSeconds">${[0,3,5,8,10,15,20,30].map(v=>option(v,v?`${v} seconds`:'Off',s.noteSeconds)).join('')}</select></label>
       <label class="fc-setting"><span>Answer staff notes with<small>A connected MIDI keyboard also works in either mode.</small></span><select data-fc-setting="answerMode">${option('name','Typed name and octave',s.answerMode)}${option('piano','On-screen piano',s.answerMode)}</select></label>
       <p class="fine">Settings save automatically. <a href="/api/export" download>Export a backup</a> includes the review history and your category selection.</p></section>`;
-  }
-  renderBrowse() {
-    this.root.querySelector('#fc-content').innerHTML=`<section class="card"><h2>Cards in your selection</h2><p>Browsing does not affect the review schedule.</p><label>Search cards<input id="fc-search" type="search" placeholder="e.g. quarter rest, F4, poco moto"></label><p class="fine" id="fc-search-count"></p><div id="fc-library"></div></section>`;
-    const search=this.root.querySelector('#fc-search');search.addEventListener('input',()=>this.browseList(search.value));this.browseList('');
-  }
-  browseList(query) {
-    const cards=this.data.cards.filter(c=>this.eligible(c)&&plain(c.front+' '+c.back+' '+(labels[c.category]||'')).toLowerCase().includes(query.toLowerCase()));
-    this.root.querySelector('#fc-search-count').textContent=`${cards.length} matching cards${cards.length>60?' · showing the first 60; narrow the search to see others':''}`;
-    this.root.querySelector('#fc-library').innerHTML=cards.slice(0,60).map(c=>`<details class="fc-library-card"><summary>${esc(plain(c.front))}</summary><p class="fine">${esc(labels[c.category]||c.category)} · ${c.direction==='forward'?'Identify / recall':'Reverse recall'}</p><div class="fc-front">${local(c.front).replaceAll('<img ','<img loading="lazy" ')}</div><div class="fc-back">${local(c.back).replaceAll('<img ','<img loading="lazy" ')}<p class="fc-explanation">${local(c.extra)}</p></div></details>`).join('');
   }
   async onClick(e) {
     const tab=e.target.closest('[data-fc-tab]')?.dataset.fcTab;

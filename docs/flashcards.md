@@ -12,7 +12,7 @@ Check any combination of categories: treble staff notes, bass staff notes, staff
 
 Question direction is a separate choice. Forward and reverse cards use independent IDs and schedules. Once one direction of a fact is reviewed, its sibling stays out for the rest of that Europe/Berlin study day. New-card selection is shuffled deterministically each day, across both directions, with one direction of each fact admitted at a time. When the last two questions have the same direction, the next draw prefers the other direction if available. The study day ends at 4 a.m. Europe/Berlin, including daylight-saving transitions; historical timestamps are interpreted with that boundary without rewriting history.
 
-The default is 10 new cards per day across all categories, including categories switched during the day. Setting the limit to zero retains existing reviews. The queue follows Bunny Geo’s new-first ordering, then scheduled reviews, then learning steps due within ten minutes. New, Learning and Due are separate counts and sum to the available queue. Due includes review cards scheduled for the current study day. Learning includes ready short steps and up to ten minutes of early repeats at the end of the queue. Early availability does not alter a stored schedule until the card is answered. Counts refresh automatically while idle; a future due date is only shown when no cards are ready. The Browse cards tab is a reference view and does not change the schedule.
+The default is 10 new cards per day across all categories, including categories switched during the day. Setting the limit to zero retains existing reviews. The queue follows Bunny Geo’s new-first ordering, then scheduled reviews, then learning steps due within ten minutes. New, Learning and Due are separate counts and sum to the available queue. Due includes review cards scheduled for the current study day. Learning includes ready short steps and up to ten minutes of early repeats at the end of the queue. Early availability does not alter a stored schedule until the card is answered. Counts refresh automatically while idle; a future due date is only shown when no cards are ready.
 
 ## Answers and timing
 
@@ -52,7 +52,7 @@ The server uses the pinned **ts-fsrs 5.4.2** dependency with its default FSRS-6 
 - `content/anki/answers.json`: curated accepted variants for short factual answers; not a keyword-based semantic grader.
 - `content/anki/media/`: original notation images, served through the existing media allowlist.
 - `flashcards.mjs`: filtering, queues, timing/answer validation, FSRS and persistence.
-- `public/flashcards.js`: study, category settings and browsing.
+- `public/flashcards.js`: study and category settings.
 - `public/flashcard-input.js`: MIDI input and the on-screen answer keyboard.
 - `data/flashcards.json`: settings, full scheduler state per card, and review history.
 - `data/flashcards.previous.json`: the previous successful snapshot.
@@ -80,4 +80,4 @@ Staff placement uses `answer: {kind: "staff", value: 28}` (diatonic position: C4
 
 `npm test` covers lesson/category boundaries, all card identities and staff pitch mappings, FSRS learning and lapse transitions, exact octave checks, timers, sibling separation, daily limits, retry safety, concurrent reviews, saved settings, restart persistence and MIDI lifecycle.
 
-`node scripts/check-flashcard-ui.mjs` runs headless Chrome against a temporary server and isolated review files. It checks typed answers, the on-screen piano, real countdown expiry, simulated MIDI events, self-rating, saved categories, browsing, export, route cleanup and small-screen layout. It prints a temporary screenshot folder. They also check that advancing lessons selects new categories while preserving manual exclusions. These tests never write the learner's review data.
+`node scripts/check-flashcard-ui.mjs` runs headless Chrome against a temporary server and isolated review files. It checks typed answers, the on-screen piano, real countdown expiry, simulated MIDI events, self-rating, saved categories, export, route cleanup and small-screen layout. It prints a temporary screenshot folder. They also check that advancing lessons selects new categories while preserving manual exclusions. These tests never write the learner's review data.
