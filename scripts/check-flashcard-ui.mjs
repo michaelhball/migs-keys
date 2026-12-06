@@ -75,8 +75,14 @@ try {
   card=await prepare({categories:['treble-notes','bass-notes'],direction:'reverse'});
   assert.equal(await evaluate('!!document.querySelector("[data-fc=check-position]")'),false);
   before=(await request('export')).flashcards.reviews.length;
+  const staffBox=await evaluate('{const b=document.querySelector(".fc-staff-answer").getBoundingClientRect();({x:b.x,y:b.y,width:b.width,height:b.height})}');
+  for(const x of [180,430]) {
+    await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:staffBox.x+x/540*staffBox.width,y:staffBox.y+140/290*staffBox.height});
+    assert.equal(await evaluate('Number(document.querySelector(".fc-staff-target ellipse").getAttribute("cx"))'),x);
+  }
   await evaluate(`document.querySelector('[data-staff-step="${card.staffStep}"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
   await poll(()=>evaluate('document.querySelector(".fc-result")?.textContent==="Correct"'),'staff placed and checked');
+  assert.equal(await evaluate('Number(document.querySelector(".fc-position-selected ellipse").getAttribute("cx"))'),430);
   assert.equal((await request('export')).flashcards.reviews.length,before);await screenshot('staff-placement');await rate(3,card);
   card=await prepare({categories:['treble-notes','bass-notes'],direction:'reverse'});
   await evaluate(`document.querySelector('[data-staff-step="${card.staffStep}"]').focus()`);

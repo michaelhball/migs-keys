@@ -24,7 +24,7 @@ export class FlashcardReview {
     };
     this.visible=()=>{if(document.hidden&&this.phase==='question'){if(this.card?.kind!=='note')this.writtenAnswer=this.root.querySelector('#fc-theory-answer')?.value||'';this.clearTimer();this.generation++;this.phase='paused';this.renderQuestion();}};
     this.root.addEventListener('click',this.click);this.root.addEventListener('change',this.change);this.root.addEventListener('submit',this.submit);document.addEventListener('keydown',this.key);
-    this.drawEvent=e=>this.onDraw(e);for(const name of ['pointerdown','pointermove','pointerup','pointercancel'])this.root.addEventListener(name,this.drawEvent);
+    this.drawEvent=e=>{this.staffCursor(e);this.onDraw(e);};for(const name of ['pointerdown','pointermove','pointerup','pointercancel'])this.root.addEventListener(name,this.drawEvent);
     document.addEventListener('visibilitychange',this.visible);
     this.idleRefresh=setInterval(()=>{if(!document.hidden&&this.phase==='idle'&&this.tab==='study'&&!this.refreshing){this.refreshing=true;this.load().catch(error=>this.notice(error.message,true)).finally(()=>this.refreshing=false);}},15000);
     this.midi=new FlashcardMidi({onNote:n=>{if(this.phase==='question'&&['note','key-name','key-location'].includes(this.card?.kind))this.check({answer:{kind:'midi',value:n}});},onStatus:(ports,id)=>{this.midiPorts=ports;this.midiId=id;this.renderMidi();}});
@@ -78,7 +78,7 @@ export class FlashcardReview {
         ${isNote?`<div ${this.data.settings.answerMode==='piano'?'':'hidden'}>${answerPiano(card.clef)}</div>`:''}<button class="text-button dark fc-give-up" data-fc="reveal">Show answer — mark Again</button>`;
         if(isKeyName||this.data.settings.answerMode==='name')el.querySelector('#fc-answer')?.focus({preventScroll:true});
       } else if(card.kind==='staff-location') {
-        response.innerHTML=`<p class="fine">Click or tap a line or space to answer. With a keyboard, Tab to the staff, use ↑ / ↓, and press Enter to answer.</p><div id="fc-placement">${staffAnswer(card.clef,this.selectedStep??null)}</div><button class="text-button dark fc-give-up" data-fc="reveal">Show answer — mark Again</button>`;
+        response.innerHTML=`<p class="fine">Click or tap a line or space to answer. With a keyboard, Tab to the staff, use ↑ / ↓, and press Enter to answer.</p><div id="fc-placement">${staffAnswer(card.clef,this.selectedStep??null,null,this.staffX)}</div><button class="text-button dark fc-give-up" data-fc="reveal">Show answer — mark Again</button>`;
       } else if(card.kind==='key-location') {
         response.innerHTML=`<p class="fine">Select a key to answer.${this.midi.input?' You can also play it on your MIDI keyboard.':''}</p>${keyAnswer(card.keyboard)}<button class="text-button dark fc-give-up" data-fc="reveal">Show answer — mark Again</button>`;
       } else if(card.kind==='clef-drawing') {
@@ -93,7 +93,7 @@ export class FlashcardReview {
       return;
     }
     const comparison=!automatic&&this.writtenAnswer?`<div class="fc-written"><h3>Your answer</h3><p>${esc(this.writtenAnswer)}</p>${this.textMatch===true?'<p class="fc-text-match">Correct.</p>':this.textMatch===false?'<p class="fc-text-miss">Incorrect. Review the answer below.</p>':''}</div>`:'';
-    const placement=card.kind==='staff-location'?staffAnswer(card.clef,this.selectedStep??null,card.staffStep):card.kind==='key-location'?keyAnswer(card.keyboard,this.result?.cardId===card.id?this.result.answer:null,card.keyboard.pitchClass):'';
+    const placement=card.kind==='staff-location'?staffAnswer(card.clef,this.selectedStep??null,card.staffStep,this.staffX):card.kind==='key-location'?keyAnswer(card.keyboard,this.result?.cardId===card.id?this.result.answer:null,card.keyboard.pitchClass):'';
     const drawing=card.kind==='clef-drawing'?'<div class="fc-drawing-comparison"><div><h3>Your drawing</h3>'+drawingStaff(this.drawing||[])+'</div><div><h3>Reference</h3>'+(['treble','bass'].includes(card.drawClef)?drawingStaff([],card.drawClef):local(card.back))+'</div></div>':'';
     const answer=drawing+placement+comparison+`<div class="fc-back">${local(['staff-location','key-location','clef-drawing'].includes(card.kind)?card.back.replace(/<img[^>]*>/g,''):card.back)}${card.extra?`<p class="fc-explanation">${local(card.extra)}</p>`:''}</div>`;
     if(this.phase==='revealed') {
@@ -115,7 +115,7 @@ export class FlashcardReview {
       this.data=await this.api('flashcards');if(this.dead||generation!==this.generation)return;
       const id=same?this.card?.id:this.data.queue[0];
       if(!id||!this.data.queue.includes(id)){this.phase='idle';this.render();return;}
-      this.card=this.data.cards.find(c=>c.id===id);if(!same){this.writtenAnswer='';this.selectedStep=null;this.drawing=[];this.drawingPointer=null;}this.result=null;this.textMatch=null;this.drawingPointer=null;
+      this.card=this.data.cards.find(c=>c.id===id);if(!same){this.writtenAnswer='';this.selectedStep=null;this.staffX=270;this.drawing=[];this.drawingPointer=null;}this.result=null;this.textMatch=null;this.drawingPointer=null;
       // Do not charge image-download time to the learner's response.
       const urls=[...local(this.card.front).matchAll(/src="([^"]+)"/g)].map(m=>m[1]);
       await Promise.all(urls.map(url=>new Promise((resolve,reject)=>{const image=new Image();image.onload=resolve;image.onerror=()=>reject(Error('The notation image could not load. Refresh to try again.'));image.src=url;})));
@@ -218,6 +218,13 @@ export class FlashcardReview {
     if(this.card.acceptedAnswers?.length){this.check(this.writtenAnswer?{answer:{kind:'text',value:this.writtenAnswer}}:{outcome:'reveal'});return;}
     this.textMatch=null;
     this.phase='revealed';this.renderQuestion();
+  }
+  staffCursor(e) {
+    if(this.phase!=='question'||this.card?.kind!=='staff-location')return;
+    const svg=e.target.closest('.fc-staff-answer');if(!svg)return;
+    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    this.staffX=Math.max(140,Math.min(500,Math.round(point.x)));
+    for(const preview of svg.querySelectorAll('.fc-staff-target ellipse'))preview.setAttribute('cx',this.staffX);
   }
   onDraw(e) {
     const svg=e.target.closest('[data-drawing-pad]');if(!svg||this.phase!=='question'||this.card.kind!=='clef-drawing')return;

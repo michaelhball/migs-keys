@@ -60,17 +60,18 @@ export function parseKeyName(value) {
 
 // The glyph's origin is its named anchor: G4 for treble, F3 for bass.
 import {musicGlyphs} from './music-symbols.js';
-export function staffAnswer(clef,selected=null,correct=null) {
+export function staffAnswer(clef,selected=null,correct=null,x=270) {
+  x=Math.max(140,Math.min(500,Number.isFinite(x)?x:270));
   const bass=clef==='bass',anchor=bass?18:30,min=bass?14:25,max=bass?30:42;
   const y=step=>180-(step-anchor)*10;
   const note=(step,cls)=>{
     const lines=[];for(let n=anchor-2;n>=step;n-=2)lines.push(n);for(let n=anchor+10;n<=step;n+=2)lines.push(n);
-    return `<g class="${cls}">${lines.map(n=>`<line x1="254" x2="286" y1="${y(n)}" y2="${y(n)}"/>`).join('')}<ellipse cx="270" cy="${y(step)}" rx="12" ry="8" transform="rotate(-20 270 ${y(step)})"/></g>`;
+    return `<g class="${cls}">${lines.map(n=>`<line x1="${x-16}" x2="${x+16}" y1="${y(n)}" y2="${y(n)}"/>`).join('')}<ellipse cx="${x}" cy="${y(step)}" rx="12" ry="8" transform="rotate(-20 ${x} ${y(step)})"/></g>`;
   };
   return `<svg class="fc-staff-answer" viewBox="0 0 540 290" role="group" aria-label="${bass?'Bass':'Treble'} staff: select a line or space">
     ${Array.from({length:5},(_,i)=>`<line x1="35" x2="510" y1="${100+i*20}" y2="${100+i*20}" class="fc-staff-line"/>`).join('')}
     <path d="${musicGlyphs[bass?'bass':'treble']}" transform="translate(45 ${bass?120:160}) scale(.08 -.08)"/>
-    ${correct===null?Array.from({length:max-min+1},(_,i)=>{const step=min+i,offset=step-anchor;const label=offset>=0&&offset<=8?(offset%2?`Space ${(offset+1)/2} from bottom`:`Line ${offset/2+1} from bottom`):`${Math.abs(offset<0?offset:offset-8)} steps ${offset<0?'below':'above'} staff`;return `<g class="fc-staff-target" role="button" tabindex="0" data-staff-step="${step}" aria-label="${label}" aria-pressed="${selected===step}"><rect x="140" y="${y(step)-5}" width="360" height="10"/><ellipse cx="270" cy="${y(step)}" rx="12" ry="8"/></g>`;}).join(''):''}
+    ${correct===null?Array.from({length:max-min+1},(_,i)=>{const step=min+i,offset=step-anchor;const label=offset>=0&&offset<=8?(offset%2?`Space ${(offset+1)/2} from bottom`:`Line ${offset/2+1} from bottom`):`${Math.abs(offset<0?offset:offset-8)} steps ${offset<0?'below':'above'} staff`;return `<g class="fc-staff-target" role="button" tabindex="0" data-staff-step="${step}" aria-label="${label}" aria-pressed="${selected===step}"><rect x="140" y="${y(step)-5}" width="360" height="10"/><ellipse cx="${x}" cy="${y(step)}" rx="12" ry="8"/></g>`;}).join(''):''}
     ${selected!==null?note(selected,correct!==null&&selected!==correct?'fc-position-wrong':'fc-position-selected'):''}
     ${correct!==null&&selected!==correct?note(correct,'fc-position-correct'):''}
   </svg>`;
