@@ -92,14 +92,14 @@ export function queueFor(cards,state,reached,now) {
     newAvailable:newCards.length,newRemaining:newAllowance,newToday,reviewedToday:today.length,
     buried:selected.filter(buried).length,nextDue:future.length?Math.min(...future):null,dayEnds:nextDay}};
 }
-export function reviewStore(directory) {
-  const file=path.join(directory,'flashcards.json');let writing=Promise.resolve();
-  const read=async()=>{try{const saved=JSON.parse(await readFile(file,'utf8'));return {...emptyReviews(),...saved,settings:{...defaultSettings(),...saved.settings}};}catch(error){if(error.code==='ENOENT')return emptyReviews();throw error;}};
+export function reviewStore(directory,filename='flashcards.json',initial=emptyReviews) {
+  const file=path.join(directory,filename);let writing=Promise.resolve();
+  const read=async()=>{try{const saved=JSON.parse(await readFile(file,'utf8'));const defaults=initial();return {...defaults,...saved,settings:{...defaults.settings,...saved.settings}};}catch(error){if(error.code==='ENOENT')return initial();throw error;}};
   return {
     read:async()=>{await writing;return read();},
     update(change){const job=writing.then(async()=>{const state=await read();const result=await change(state);await mkdir(directory,{recursive:true});
       const temporary=file+'.tmp';await writeFile(temporary,JSON.stringify(state,null,2)+'\n',{mode:0o600});
-      try{await copyFile(file,path.join(directory,'flashcards.previous.json'));}catch(error){if(error.code!=='ENOENT')throw error;}
+      try{await copyFile(file,path.join(directory,filename.replace(/\.json$/,'.previous.json')));}catch(error){if(error.code!=='ENOENT')throw error;}
       await rename(temporary,file);return result;});writing=job.catch(()=>{});return job;}
   };
 }

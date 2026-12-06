@@ -14,6 +14,16 @@ Question direction is a separate choice. Forward and reverse cards use independe
 
 The default is 10 new cards per day across all categories, including categories switched during the day. Setting the limit to zero retains existing reviews. The queue follows Bunny Geo’s new-first ordering, then scheduled reviews, then learning steps due within ten minutes. New, Learning and Due are separate counts and sum to the available queue. Due includes review cards scheduled for the current study day. Learning includes ready short steps and up to ten minutes of early repeats at the end of the queue. Early availability does not alter a stored schedule until the card is answered. Counts refresh automatically while idle; a future due date is only shown when no cards are ready.
 
+## Free study
+
+The **Free study** tab is unlimited note-reading practice. Choose treble, bass or both. The default pool follows course progress and includes every covered staff note, including unseen cards, future-due reviews and notes excluded from the scheduled deck. **All prepared staff notes** is an explicit option for practising beyond the current lesson. This selection is independent of Deck settings.
+
+Each question is sampled uniformly from the entire pool with replacement. Previous answers, review schedules and the last note do not affect the draw; the same note can appear consecutively. There are no inverse placement/drawing questions in this mode.
+
+Type the note and octave and press Enter, or play the note using MIDI. Feedback appears immediately after saving, then a fresh random question starts automatically (a longer pause shows corrections). Pause stops the flow; hiding the browser tab pauses an unanswered question. The optional time limit defaults to Off. There are no FSRS ratings in Free study.
+
+Preferences and every completed answer are stored in `data/free-study.json`, with an atomic previous-file backup. Scheduled review state in `data/flashcards.json` is never changed by this mode. The normal export includes a separate `freeStudy` field. The independent settings/answer API is under `/api/free-study`; note images preload before `/start` starts the timer, and `/answer` is idempotent by attempt ID.
+
 ## Answers and timing
 
 - **Staff note → name:** enter the English letter and scientific octave, e.g. F4. Naming checks spelling and octave; typing an enharmonic equivalent does not count as naming the printed note.

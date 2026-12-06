@@ -1,3 +1,4 @@
+import {FreeStudy} from './free-study.js';
 import {escapeHtml as esc} from './markdown.js';
 import {answerPiano, FlashcardMidi, midiName, staffAnswer, staffStepName, keyAnswer, parseKeyName, drawingStaff, drawingPath} from './flashcard-input.js';
 
@@ -30,7 +31,7 @@ export class FlashcardReview {
     this.midi=new FlashcardMidi({onNote:n=>{if(this.phase==='question'&&['note','key-name','key-location'].includes(this.card?.kind))this.check({answer:{kind:'midi',value:n}});},onStatus:(ports,id)=>{this.midiPorts=ports;this.midiId=id;this.renderMidi();}});
   }
   async load(){const generation=this.generation;const data=await this.api('flashcards');if(!this.dead&&generation===this.generation){this.data=data;this.render();}}
-  destroy(){document.removeEventListener('keydown',this.key);for(const name of ['pointerdown','pointermove','pointerup','pointercancel'])this.root.removeEventListener(name,this.drawEvent);clearInterval(this.idleRefresh);this.dead=true;this.generation++;this.clearTimer();this.midi.destroy();document.removeEventListener('visibilitychange',this.visible);for(const [type,fn] of [['click',this.click],['change',this.change],['submit',this.submit]])this.root.removeEventListener(type,fn);}
+  destroy(){this.free?.destroy();document.removeEventListener('keydown',this.key);for(const name of ['pointerdown','pointermove','pointerup','pointercancel'])this.root.removeEventListener(name,this.drawEvent);clearInterval(this.idleRefresh);this.dead=true;this.generation++;this.clearTimer();this.midi.destroy();document.removeEventListener('visibilitychange',this.visible);for(const [type,fn] of [['click',this.click],['change',this.change],['submit',this.submit]])this.root.removeEventListener(type,fn);}
   clearTimer(){clearInterval(this.timer);this.timer=null;}
   eligible(card,ignoreCategories=false) {
     const s=this.data.settings,limit=s.throughLesson??this.data.reached;
@@ -38,11 +39,12 @@ export class FlashcardReview {
       (ignoreCategories||(this.data.selectedCategories??s.categories??this.data.categories).includes(card.category))&&(s.direction==='both'||s.direction===card.direction);
   }
   render() {
+    this.free?.destroy();this.free=null;
     const d=this.data,s=d.settings,limit=s.throughLesson===99?'Full library':`Through Lesson ${s.throughLesson??d.reached}`;
-    this.root.innerHTML=`<div class="page-intro"><div><h1>Theory flashcards</h1><p class="lede">${esc(limit)} · ${d.stats.selected} cards in your selection. Reviews are saved on this computer.</p></div></div>
-      <nav class="fc-tabs" aria-label="Flashcard sections">${[['study','Study'],['settings','Deck settings']].map(([id,title])=>`<button class="button ${this.tab===id?'primary':'outline'}" data-fc-tab="${id}" aria-pressed="${this.tab===id}">${title}</button>`).join('')}</nav>
+    this.root.innerHTML=`<div class="page-intro"><div><h1>Theory flashcards</h1><p class="lede">${this.tab==='free'?'Note-reading practice':`${esc(limit)} · ${d.stats.selected} cards in your selection. Reviews are saved on this computer.`}</p></div></div>
+      <nav class="fc-tabs" aria-label="Flashcard sections">${[['study','Study'],['free','Free study'],['settings','Deck settings']].map(([id,title])=>`<button class="button ${this.tab===id?'primary':'outline'}" data-fc-tab="${id}" aria-pressed="${this.tab===id}">${title}</button>`).join('')}</nav>
       <div id="fc-notice" role="status"></div><div id="fc-content"></div>`;
-    if(this.tab==='settings')this.renderSettings();else this.renderStudy();
+    if(this.tab==='settings')this.renderSettings();else if(this.tab==='free'){this.free=new FreeStudy({root:this.root.querySelector('#fc-content'),api:this.api});this.free.load();}else this.renderStudy();
   }
   notice(message,error=false){const el=this.root.querySelector('#fc-notice');if(el){el.textContent=message;el.className=error?'fc-error':'fc-notice';}}
   renderStudy() {
@@ -187,7 +189,7 @@ export class FlashcardReview {
   }
   async onClick(e) {
     const tab=e.target.closest('[data-fc-tab]')?.dataset.fcTab;
-    if(tab){this.clearTimer();this.generation++;this.phase='idle';this.tab=tab;await this.load();return;}
+    if(tab){this.free?.destroy();this.free=null;this.clearTimer();this.generation++;this.phase='idle';this.tab=tab;await this.load();return;}
     const position=e.target.closest('[data-staff-step]');if(position&&this.phase==='question'&&this.card.kind==='staff-location'){this.selectedStep=Number(position.dataset.staffStep);await this.check({answer:{kind:'staff',value:this.selectedStep}});return;}
     const piano=e.target.closest('[data-answer-midi]');if(piano&&this.phase==='question'){this.check({answer:{kind:'midi',value:Number(piano.dataset.answerMidi)}});return;}
     const mode=e.target.closest('[data-fc-mode]')?.dataset.fcMode;

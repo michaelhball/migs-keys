@@ -46,6 +46,8 @@ Flashcard interactions should fit the task: exact note/octave entry for staff re
 
 Check staff placement, typed notes, keyboard answers and short facts immediately. Keep all four review ratings for a correct answer: 1 Again, 2 Hard, 3 Good, 4 Easy. Wrong answers save as Again without ratings. Keep the timer stopped while choosing a rating; only the chosen grade schedules a correct answer. Reverse clef cards should use a drawing pad with five staff lines, Undo/Clear, and side-by-side reference comparison; drawings are self-rated, never automatically judged. Use this for future clefs as they enter the course, and preserve the drawing with the completed review.
 
-Keep the flashcard interface focused on this learner: Study and Deck settings only. Do not restore Browse cards, the general “How reviews work” panel, or duplicate Refresh/Deck settings buttons in the study panel.
+Keep the flashcard interface focused on this learner: Study, Free study and Deck settings only. Do not restore Browse cards, the general “How reviews work” panel, or duplicate Refresh/Deck settings buttons in the study panel.
 
 In regular review staff-placement questions, the note preview follows the pointer horizontally and snaps to the staff position vertically. Keep the chosen horizontal position when showing the correction.
+
+Free study is reading-only: show a staff note and ask for its name (including octave), with optional MIDI input. Offer treble, bass or both, defaulting to covered notes and including ones not yet introduced in reviews. Draw independently at random from the full selected pool each time, with replacement: never suppress immediate repeats or implement a shuffled cycle. Continue indefinitely after feedback. Persist answers separately and leave spaced-repetition schedules, limits and category exclusions untouched.
